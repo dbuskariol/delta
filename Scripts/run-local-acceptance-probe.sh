@@ -587,7 +587,7 @@ else
     append_row "menu_bar" "$(item_area menu_bar)" "Manual Required" "Native status item presentation and persistent popover behavior require visual macOS interaction." "Enable/disable the menu bar item and verify ready/running/attention states plus all popover actions."
   fi
   if [[ "$automated_gate_status" == "Passed" && "$automated_gate_commit" == "$git_commit" ]] \
-    && grep -Fq "Send Test Alert" "$ROOT_DIR/Sources/Delta/ContentView.swift" \
+    && grep -Fq "Send Test Alert" "$ROOT_DIR/Sources/Delta/Views/SettingsView.swift" \
     && grep -Fq "testTestAlertRequiresEnabledNotificationsAndDeliverableAuthorization" "$ROOT_DIR/Tests/DeltaCoreTests/JobNotificationPolicyTests.swift"
   then
     append_row "notifications" "$(item_area notifications)" "Partial" "Automated release gate passed notification policy coverage for commit $git_commit, and Settings exposes a Send Test Alert control for user-verifiable macOS delivery." "Enable alerts, grant macOS permission, use Send Test Alert, trigger warning/failed scheduled jobs, and verify success summaries only when opted in."

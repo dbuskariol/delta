@@ -200,7 +200,6 @@ public enum LaunchAgentBundleLayout {
 }
 
 #if canImport(ServiceManagement)
-@available(macOS 13.0, *)
 enum ServiceManagementRegistration {
     static func status(of service: SMAppService) -> LaunchAgentRegistrationStatus {
         switch service.status {
@@ -258,76 +257,53 @@ public enum LaunchAgentController {
 
     public static func register(plistName: String = defaultPlistName) throws {
         #if canImport(ServiceManagement)
-        if #available(macOS 13.0, *) {
-            try SMAppService.agent(plistName: plistName).register()
-        }
+        try SMAppService.agent(plistName: plistName).register()
         #endif
     }
 
     public static func unregister(plistName: String = defaultPlistName) throws {
         #if canImport(ServiceManagement)
-        if #available(macOS 13.0, *) {
-            try SMAppService.agent(plistName: plistName).unregister()
-        }
+        try SMAppService.agent(plistName: plistName).unregister()
         #endif
     }
 
     public static func reregister(plistName: String = defaultPlistName) async throws {
         #if canImport(ServiceManagement)
-        if #available(macOS 13.0, *) {
-            let service = SMAppService.agent(plistName: plistName)
-            try await ServiceManagementRegistration.reregister(service)
-        }
+        let service = SMAppService.agent(plistName: plistName)
+        try await ServiceManagementRegistration.reregister(service)
         #endif
     }
 
     public static func status(plistName: String = defaultPlistName) -> LaunchAgentRegistrationStatus {
         #if canImport(ServiceManagement)
-        if #available(macOS 13.0, *) {
-            return ServiceManagementRegistration.status(
-                of: SMAppService.agent(plistName: plistName)
-            )
-        }
-        #endif
+        return ServiceManagementRegistration.status(
+            of: SMAppService.agent(plistName: plistName)
+        )
+        #else
         return .unavailable
+        #endif
     }
 }
 
 public enum AppLoginItemController {
     public static func register() throws {
         #if canImport(ServiceManagement)
-        if #available(macOS 13.0, *) {
-            try SMAppService.mainApp.register()
-        }
+        try SMAppService.mainApp.register()
         #endif
     }
 
     public static func unregister() throws {
         #if canImport(ServiceManagement)
-        if #available(macOS 13.0, *) {
-            try SMAppService.mainApp.unregister()
-        }
+        try SMAppService.mainApp.unregister()
         #endif
     }
 
     public static func status() -> LaunchAgentRegistrationStatus {
         #if canImport(ServiceManagement)
-        if #available(macOS 13.0, *) {
-            switch SMAppService.mainApp.status {
-            case .enabled:
-                return .enabled
-            case .requiresApproval:
-                return .requiresApproval
-            case .notRegistered:
-                return .notRegistered
-            case .notFound:
-                return .notFound
-            @unknown default:
-                return LaunchAgentRegistrationStatus.parse("\(SMAppService.mainApp.status)")
-            }
-        }
-        #endif
+        return ServiceManagementRegistration.status(of: SMAppService.mainApp)
+        #else
         return .unavailable
+        #endif
     }
 }
 

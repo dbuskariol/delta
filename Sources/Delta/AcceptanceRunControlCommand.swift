@@ -1,5 +1,6 @@
 import DeltaCore
 import Foundation
+import Synchronization
 
 enum AcceptanceRunControlCommand {
     static func run(
@@ -316,29 +317,20 @@ private extension ResticCommand {
     }
 }
 
-private final class LockedBox<Value>: @unchecked Sendable {
-    private let lock = NSLock()
-    private var storedValue: Value
+private final class LockedBox<Value: Sendable>: Sendable {
+    private let state: Mutex<Value>
 
     init(_ value: Value) {
-        storedValue = value
+        state = Mutex(value)
     }
 
     var value: Value {
-        get {
-            lock.lock()
-            defer { lock.unlock() }
-            return storedValue
-        }
-        set {
-            lock.lock()
-            storedValue = newValue
-            lock.unlock()
-        }
+        get { state.withLock { $0 } }
+        set { state.withLock { $0 = newValue } }
     }
 }
 
-private enum RunResult {
+private enum RunResult: Sendable {
     case success(JobRun)
     case failure(Error)
 }

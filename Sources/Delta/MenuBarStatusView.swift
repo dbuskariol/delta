@@ -97,7 +97,7 @@ struct DeltaMenuBarView: View {
             }
             .buttonStyle(.borderless)
             .accessibilityLabel("Open Delta")
-            .deltaTooltip("Open Delta")
+            .help("Open Delta")
         }
         .padding(.horizontal, 14)
         .padding(.vertical, 12)
@@ -144,7 +144,7 @@ struct DeltaMenuBarView: View {
                     .buttonStyle(.bordered)
                     .disabled(!actionAvailability.canPauseActiveBackup)
                     .accessibilityLabel("Pause Backup")
-                    .deltaTooltip("Pause Backup")
+                    .help("Pause Backup")
                 }
 
                 Button(role: .destructive) {
@@ -165,7 +165,7 @@ struct DeltaMenuBarView: View {
                 }
                 .buttonStyle(.bordered)
                 .accessibilityLabel("Open Activity")
-                .deltaTooltip("Open Activity")
+                .help("Open Activity")
             }
             .controlSize(.small)
         }
@@ -281,7 +281,7 @@ struct DeltaMenuBarView: View {
                 }
                 .buttonStyle(.bordered)
                 .disabled(!actionAvailability.canRunDueBackups)
-                .deltaTooltip(actionAvailability.runDueTooltip)
+                .help(actionAvailability.runDueTooltip)
             }
         }
         .controlSize(.regular)
@@ -333,7 +333,7 @@ struct DeltaMenuBarView: View {
                     .buttonStyle(.borderedProminent)
                     .disabled(!canStartTimeMachineBackup)
                     .accessibilityLabel(timeMachineBackupAccessibilityLabel)
-                    .deltaTooltip(timeMachineBackupTooltip)
+                    .help(timeMachineBackupTooltip)
                 } else {
                     Menu {
                         ForEach(timeMachineBackupCandidates) { repository in
@@ -347,7 +347,7 @@ struct DeltaMenuBarView: View {
                     }
                     .buttonStyle(.borderedProminent)
                     .disabled(!canStartTimeMachineBackup)
-                    .deltaTooltip("Choose a connected Time Machine disk and start a backup with macOS.")
+                    .help("Choose a connected Time Machine disk and start a backup with macOS.")
                 }
 
                 Button {
@@ -359,7 +359,7 @@ struct DeltaMenuBarView: View {
                 .buttonStyle(.bordered)
                 .disabled(!timeMachineHasMountedDisk)
                 .accessibilityLabel("Open Time Machine")
-                .deltaTooltip("Browse and restore from a connected Time Machine disk.")
+                .help("Browse and restore from a connected Time Machine disk.")
             }
             .controlSize(.regular)
         }
@@ -412,7 +412,7 @@ struct DeltaMenuBarView: View {
         }
         .buttonStyle(.borderless)
         .accessibilityLabel(title)
-        .deltaTooltip(title)
+        .help(title)
     }
 
     private func sectionHeader(_ title: String) -> some View {

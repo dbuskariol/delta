@@ -17,7 +17,7 @@ final class DeltaStatusItemController: NSObject, ObservableObject, NSPopoverDele
     override init() {
         super.init()
         popover.behavior = .applicationDefined
-        popover.animates = true
+        popover.animates = !NSWorkspace.shared.accessibilityDisplayShouldReduceMotion
         popover.delegate = self
     }
 
@@ -60,7 +60,9 @@ final class DeltaStatusItemController: NSObject, ObservableObject, NSPopoverDele
     }
 
     private func installPopoverContent() {
-        guard let model, let softwareUpdateController else { return }
+        guard popover.contentViewController == nil,
+              let model,
+              let softwareUpdateController else { return }
 
         let rootView = DeltaMenuBarView { [weak self] section in
             self?.closePopover()
