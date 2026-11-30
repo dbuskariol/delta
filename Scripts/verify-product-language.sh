@@ -5,8 +5,6 @@ ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$ROOT_DIR"
 
 APP_STRING_FILES=(
-  "Sources/Delta/ContentView.swift"
-  "Sources/Delta/DeltaAppModel.swift"
   "Sources/Delta/MenuBarStatusView.swift"
   "Sources/Delta/SoftwareUpdateController.swift"
   "Sources/DeltaCore/BackgroundBackupServicePresentation.swift"
@@ -16,6 +14,12 @@ APP_STRING_FILES=(
   "Sources/DeltaCore/LaunchAgentController.swift"
   "Sources/DeltaCore/SettingsSurfaceContract.swift"
 )
+while IFS= read -r -d '' file; do
+  APP_STRING_FILES+=("$file")
+done < <(/usr/bin/find "Sources/Delta/Views" "Sources/Delta/AppModel" -type f -name '*.swift' -print0 2>/dev/null)
+if [[ -f "Sources/Delta/DeltaAppModel.swift" ]]; then
+  APP_STRING_FILES+=("Sources/Delta/DeltaAppModel.swift")
+fi
 
 UI_STRING_VIOLATIONS="$(
   for file in "${APP_STRING_FILES[@]}"; do

@@ -286,7 +286,7 @@ Relevant files:
 - `Sources/DeltaCore/ResticLogFormatter.swift`
 - `Sources/DeltaCore/BackupCoordinator.swift`
 - `Sources/DeltaCore/DeltaDatabase.swift`
-- `Sources/Delta/DeltaAppModel.swift`
+- `Sources/Delta/AppModel/DeltaAppModel+Operations.swift`
 
 ## Verification
 

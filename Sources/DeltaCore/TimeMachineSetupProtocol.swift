@@ -1,5 +1,6 @@
 import DeltaTimeMachineIPC
 import Foundation
+import Synchronization
 
 public enum DeltaCodeSigningRequirement {
     public static let teamIdentifier = DeltaTimeMachineIPCIdentity.teamIdentifier
@@ -589,7 +590,10 @@ public struct TimeMachineSetupHelperClient: Sendable {
         }
         let connection = makeConnection()
         let semaphore = DispatchSemaphore(value: 0)
-        let result = LockedSetupReadinessResult()
+        let result = LockedOnceResult<
+            TimeMachineSetupHelperReadiness,
+            TimeMachineSetupHelperReadinessError
+        >(fallbackFailure: .invalidResponse)
         connection.invalidationHandler = {
             result.finish(
                 .failure(.unavailable("The helper connection closed."))
@@ -656,7 +660,9 @@ public struct TimeMachineSetupHelperClient: Sendable {
     ) throws -> TimeMachineSetupResult {
         let connection = makeConnection()
         let semaphore = DispatchSemaphore(value: 0)
-        let result = LockedSetupResult()
+        let result = LockedOnceResult<TimeMachineSetupResult, TimeMachineSetupClientError>(
+            fallbackFailure: .invalidResponse
+        )
         connection.invalidationHandler = {
             result.finish(.failure(.unavailable("The helper connection closed.")))
             semaphore.signal()
@@ -750,51 +756,26 @@ public enum TimeMachineSetupHelperRuntimeVerifier {
     }
 }
 
-private final class LockedSetupReadinessResult: @unchecked Sendable {
-    private let lock = NSLock()
-    private var stored: Result<
-        TimeMachineSetupHelperReadiness,
-        TimeMachineSetupHelperReadinessError
-    >?
+private final class LockedOnceResult<Success: Sendable, Failure: Error & Sendable>: Sendable {
+    private let state: Mutex<Result<Success, Failure>?>
+    private let fallbackFailure: Failure
 
-    func finish(
-        _ result: Result<
-            TimeMachineSetupHelperReadiness,
-            TimeMachineSetupHelperReadinessError
-        >
-    ) {
-        lock.lock()
-        if stored == nil {
-            stored = result
+    init(fallbackFailure: Failure) {
+        self.state = Mutex(nil)
+        self.fallbackFailure = fallbackFailure
+    }
+
+    func finish(_ result: Result<Success, Failure>) {
+        state.withLock { stored in
+            if stored == nil {
+                stored = result
+            }
         }
-        lock.unlock()
     }
 
-    func value() -> Result<
-        TimeMachineSetupHelperReadiness,
-        TimeMachineSetupHelperReadinessError
-    > {
-        lock.lock()
-        defer { lock.unlock() }
-        return stored ?? .failure(.invalidResponse)
-    }
-}
-
-private final class LockedSetupResult: @unchecked Sendable {
-    private let lock = NSLock()
-    private var stored: Result<TimeMachineSetupResult, TimeMachineSetupClientError>?
-
-    func finish(_ result: Result<TimeMachineSetupResult, TimeMachineSetupClientError>) {
-        lock.lock()
-        if stored == nil {
-            stored = result
+    func value() -> Result<Success, Failure> {
+        state.withLock { stored in
+            stored ?? .failure(fallbackFailure)
         }
-        lock.unlock()
-    }
-
-    func value() -> Result<TimeMachineSetupResult, TimeMachineSetupClientError> {
-        lock.lock()
-        defer { lock.unlock() }
-        return stored ?? .failure(.invalidResponse)
     }
 }
