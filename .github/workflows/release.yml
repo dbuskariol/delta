@@ -19,4 +19,6 @@ jobs:
       app-name: Delta
       scheme: Delta
       bundle-id: com.delta.backup
+      allow-provisioning-updates: true
+      pre-build-command: "Scripts/bootstrap-tools.sh && Scripts/verify-tools.sh && Scripts/build-icon.sh"
     secrets: inherit
