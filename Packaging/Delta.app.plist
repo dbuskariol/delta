@@ -35,7 +35,7 @@
     <key>SUFeedURL</key>
     <string>https://github.com/dbuskariol/delta/releases/latest/download/appcast.xml</string>
     <key>SUPublicEDKey</key>
-    <string>LrEiKAooH2+g9JbipBuIxvAKApAgr+7KHxdNOr/m6WQ=</string>
+    <string>suF6z7bxWAC4AnriIBTAIRgZ91Z4rCwlcMBYIe0BVRA=</string>
     <key>SURequireSignedFeed</key>
     <true/>
     <key>SUEnableAutomaticChecks</key>
