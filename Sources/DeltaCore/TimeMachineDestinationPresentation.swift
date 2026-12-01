@@ -8,6 +8,44 @@ public enum TimeMachineDestinationPrimaryAction: Equatable, Sendable {
     case none
 }
 
+public enum TimeMachineDestinationDeletionMode: Equatable, Sendable {
+    /// No mounted disk and no saved macOS Time Machine destination identifier.
+    case removeLocalOnly
+    /// Disk is mounted; verify and remove the macOS Time Machine destination,
+    /// detach the disk, then delete local configuration and cache.
+    case removeVerifiedSystemAndLocal
+    /// Disk is not mounted (e.g., failed, disconnected, needs repair, or waiting
+    /// for permissions), or forced local removal was requested, while a saved
+    /// macOS Time Machine destination identifier may remain. Deletes Delta's
+    /// local configuration and cache without requiring an unreachable disk to
+    /// connect first; remote backup data is untouched and any remaining macOS
+    /// entry can be removed in macOS Time Machine Settings.
+    case removeLocalWithUnverifiedSystemDestination
+    /// A connect or disconnect transition is actively running.
+    case busyTransition
+}
+
+public enum TimeMachineDestinationDeletionPolicy {
+    public static func mode(
+        for state: TimeMachineDestinationState?,
+        forceLocalRemoval: Bool = false
+    ) -> TimeMachineDestinationDeletionMode {
+        guard let state else {
+            return .removeLocalOnly
+        }
+        switch state.lifecycle {
+        case .preparing, .disconnecting:
+            return forceLocalRemoval ? .removeLocalWithUnverifiedSystemDestination : .busyTransition
+        case .mounted:
+            return forceLocalRemoval ? .removeLocalWithUnverifiedSystemDestination : .removeVerifiedSystemAndLocal
+        case .waitingForPermissions, .ready, .disconnected, .needsRepair, .failed:
+            return state.timeMachineDestinationID != nil
+                ? .removeLocalWithUnverifiedSystemDestination
+                : .removeLocalOnly
+        }
+    }
+}
+
 /// Converts typed storage failures into concise product guidance while jobs
 /// and Activity retain the exact redacted technical error as audit evidence.
 public enum TimeMachineDestinationFailurePresentation {

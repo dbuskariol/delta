@@ -84,6 +84,12 @@ struct ActiveOperation: Identifiable, Equatable {
     var startedAt = Date()
 }
 
+struct ForceRemovalRequest: Identifiable, Equatable {
+    var id: UUID { repository.id }
+    var repository: BackupRepository
+    var reason: String
+}
+
 @MainActor
 final class DeltaAppModel: ObservableObject {
     enum Section: String, CaseIterable, Identifiable {
@@ -181,6 +187,7 @@ final class DeltaAppModel: ObservableObject {
     @Published var fullDiskAccessStatus = FullDiskAccessProbe().check()
     @Published var isWorking = false
     @Published var alertMessage: String?
+    @Published var pendingForceRemovalDestination: ForceRemovalRequest?
     @Published var liveLogLines: [ResticOutputEvent] = []
     @Published var activeOperation: ActiveOperation?
     @Published var activeJobID: UUID?
