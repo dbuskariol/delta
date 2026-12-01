@@ -102,4 +102,11 @@ final class LaunchAgentRegistrationTests: XCTestCase {
         XCTAssertNotEqual(original, changedExecutable)
         XCTAssertNotEqual(original, changedPlist)
     }
+
+    func testCurrentProcessExecutableResolvesAbsoluteExecutablePath() throws {
+        let executableURL = try XCTUnwrap(CurrentProcessExecutable.url())
+
+        XCTAssertTrue(executableURL.path.hasPrefix("/"))
+        XCTAssertTrue(FileManager.default.isExecutableFile(atPath: executableURL.path))
+    }
 }

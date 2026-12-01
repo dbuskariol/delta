@@ -127,8 +127,8 @@ public struct ResticExecutableLocator: Sendable {
         if let resource = bundle.url(forResource: bundledExecutableName, withExtension: nil) {
             return resource
         }
-        if let executablePath = CommandLine.arguments.first {
-            let sibling = URL(fileURLWithPath: executablePath)
+        if let executable = CurrentProcessExecutable.url() {
+            let sibling = executable
                 .deletingLastPathComponent()
                 .appendingPathComponent(bundledExecutableName)
             if FileManager.default.isExecutableFile(atPath: sibling.path) {

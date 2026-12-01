@@ -1,7 +1,10 @@
 import DeltaCore
 import Foundation
+import OSLog
 
 enum DeltaAgentMain {
+    private static let logger = Logger(subsystem: "com.delta.backup", category: "DeltaAgent")
+
     static func run() -> Int32 {
         do {
             switch try DeltaAgentInvocation.command(arguments: Array(CommandLine.arguments.dropFirst())) {
@@ -24,7 +27,12 @@ enum DeltaAgentMain {
     }
 
     private static func execMainAppForDueBackups() -> Int32 {
-        let deltaURL = mainAppURL()
+        guard let deltaURL = mainAppURL() else {
+            let message = "DeltaAgent could not locate the main Delta executable."
+            logger.error("\(message, privacy: .public)")
+            fputs("\(message)\n", stderr)
+            return 1
+        }
         var arguments: [UnsafeMutablePointer<CChar>?] = [
             strdup(deltaURL.path),
             strdup("--run-due-backups"),
@@ -37,24 +45,28 @@ enum DeltaAgentMain {
         }
 
         execv(deltaURL.path, &arguments)
+        let execErrno = errno
+        logger.error("DeltaAgent execv failed for \(deltaURL.path, privacy: .public): errno=\(execErrno, privacy: .public)")
         perror("DeltaAgent exec")
         return 1
     }
 
-    private static func mainAppURL() -> URL {
-        let executable = URL(fileURLWithPath: CommandLine.arguments.first ?? "")
-        let bundledMainApp = LaunchAgentBundleLayout.mainAppExecutableURL(forAgentExecutableURL: executable)
-        if FileManager.default.isExecutableFile(atPath: bundledMainApp.path) {
-            return bundledMainApp
+    private static func mainAppURL() -> URL? {
+        if let executable = CurrentProcessExecutable.url() {
+            let bundledMainApp = LaunchAgentBundleLayout.mainAppExecutableURL(forAgentExecutableURL: executable)
+            if FileManager.default.isExecutableFile(atPath: bundledMainApp.path) {
+                return bundledMainApp
+            }
+            let sibling = executable.deletingLastPathComponent().appendingPathComponent("Delta")
+            if FileManager.default.isExecutableFile(atPath: sibling.path) {
+                return sibling
+            }
         }
-        let sibling = executable.deletingLastPathComponent().appendingPathComponent("Delta")
-        if FileManager.default.isExecutableFile(atPath: sibling.path) {
-            return sibling
-        }
-        if let bundled = Bundle.main.url(forAuxiliaryExecutable: "Delta") {
+        if let bundled = Bundle.main.url(forAuxiliaryExecutable: "Delta"),
+           FileManager.default.isExecutableFile(atPath: bundled.path) {
             return bundled
         }
-        return URL(fileURLWithPath: "/usr/bin/false")
+        return nil
     }
 }
 

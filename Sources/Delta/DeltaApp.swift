@@ -642,6 +642,7 @@ struct DeltaApp: App {
     }
 
     private static func selfExecutableURL() -> URL {
-        URL(fileURLWithPath: CommandLine.arguments.first ?? "/usr/bin/false")
+        CurrentProcessExecutable.url()
+            ?? URL(fileURLWithPath: CommandLine.arguments.first ?? "/usr/bin/false")
     }
 }
