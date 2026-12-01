@@ -239,7 +239,9 @@ public struct KeychainSecretStore: Sendable {
     }
 
     private static func defaultTrustedApplicationPaths() -> [String] {
-        trustedApplicationPaths(executablePath: CommandLine.arguments.first ?? "")
+        trustedApplicationPaths(
+            executablePath: CurrentProcessExecutable.url()?.path ?? CommandLine.arguments.first ?? ""
+        )
     }
 
     static func trustedApplicationPaths(executablePath: String) -> [String] {

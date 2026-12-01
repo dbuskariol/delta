@@ -1,9 +1,36 @@
 import Foundation
 import CryptoKit
+import MachO
 
 #if canImport(ServiceManagement)
 @preconcurrency import ServiceManagement
 #endif
+
+public enum CurrentProcessExecutable {
+    /// Returns the kernel-authoritative path of the running executable via
+    /// `_NSGetExecutablePath`. Unlike `CommandLine.arguments.first`, this
+    /// remains accurate when `launchd`/`xpcproxy` spawns an `SMAppService`
+    /// `BundleProgram` agent with a relative `argv[0]` and `cwd = /`.
+    public static func url() -> URL? {
+        var size: UInt32 = 0
+        _ = _NSGetExecutablePath(nil, &size)
+        guard size > 0 else {
+            return Bundle.main.executableURL?.resolvingSymlinksInPath()
+        }
+        var buffer = [CChar](repeating: 0, count: Int(size))
+        guard _NSGetExecutablePath(&buffer, &size) == 0 else {
+            return Bundle.main.executableURL?.resolvingSymlinksInPath()
+        }
+        let rawPath = buffer.withUnsafeBufferPointer { pointer -> String in
+            guard let baseAddress = pointer.baseAddress else { return "" }
+            return String(cString: baseAddress)
+        }
+        guard !rawPath.isEmpty else {
+            return Bundle.main.executableURL?.resolvingSymlinksInPath()
+        }
+        return URL(fileURLWithPath: rawPath).standardizedFileURL.resolvingSymlinksInPath()
+    }
+}
 
 public enum LaunchAgentRegistrationStatus: Equatable, Sendable {
     case enabled

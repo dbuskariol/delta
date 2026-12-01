@@ -641,6 +641,10 @@ final class DeltaAppModel: ObservableObject {
 
 
     static func secretBridgeURL() -> URL {
+        if let executable = CurrentProcessExecutable.url(),
+           FileManager.default.isExecutableFile(atPath: executable.path) {
+            return executable
+        }
         let executable = URL(fileURLWithPath: CommandLine.arguments.first ?? "")
         return FileManager.default.isExecutableFile(atPath: executable.path)
             ? executable
