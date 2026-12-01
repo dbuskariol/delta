@@ -107,10 +107,21 @@ Run checks in proportion to the change, and report exactly what ran and what did
 The certificate-free repository gate is:
 
 ```sh
-Scripts/verify-ci.sh
+make verify
 ```
 
-It runs the Swift test suite, product-language and crash-marker checks, acceptance-matrix and release-policy self-tests, workflow and script validation, bundled-tool verification, real local restic integration tests, a warning-free ad-hoc Release app build, strict code-signature and bundle checks, external-evidence verifier self-tests, and the fail-closed boundary that prevents an ad-hoc app from becoming an update package.
+It runs XcodeGen (if installed), the Debug `DeltaCoreTests` suite via `xcodebuild`, `git diff --check`, and an unsigned universal (`arm64` + `x86_64`) Release build. CI runs the same verification via `dbuskariol/macos-release-kit/.github/workflows/ci-macos.yml@main`.
+
+Common local dev commands:
+
+```sh
+make build            # Debug build for host architecture
+make test             # Debug unit tests (no signing required)
+make run              # Build and open the Debug app
+make verify           # Tests + git diff --check + unsigned universal Release build
+make bootstrap-tools  # Download and verify universal restic & rclone binaries
+make clean            # Remove DerivedData and dist/
+```
 
 For a focused test, use SwiftPM filtering and confirm that the expected test actually ran:
 
@@ -155,24 +166,22 @@ Keep documentation factual and durable. Distinguish implemented behavior, automa
 
 ## Release safety
 
-Release operations have materially different authority levels:
+Releases are automated and tag-driven via `dbuskariol/macos-release-kit/.github/workflows/release-macos.yml@main`:
 
-- `Scripts/release.sh prepare` and `Scripts/verify-release.sh` in their default mode are local, non-publishing rehearsals. They build and validate the release artifact graph but do not submit to Apple's notary service or publish a GitHub release.
-- `Scripts/release.sh finalize` contacts Apple, requires the exact clean annotated `v<MARKETING_VERSION>` tag, notarizes and staples the app and DMG, and produces publishable artifacts.
-- `Scripts/publish-release.sh`, pushing a tag, or making a GitHub release public changes external state.
+- `make verify` is a local, non-publishing check (Debug tests, `git diff --check`, unsigned universal Release build).
+- Tagging `v<MARKETING_VERSION>` and pushing the tag triggers `.github/workflows/release.yml`, which imports the Developer ID certificate into an ephemeral keychain, builds and signs the universal Release app, notarizes and staples the `.app` and `.dmg`, packages and signs the Sparkle 2 `.zip` and `appcast.xml`, uploads dSYMs and notarization logs as private artifacts, and publishes the GitHub Release.
 
-Do not finalize, notarize, install over an active release candidate, tag, push, publish, enable release automation, rotate credentials, delete acceptance/notarization evidence, or replace active release outputs unless the user explicitly requests that action. Never expose Developer ID material, Sparkle private keys, App Store Connect credentials, backend credentials, repository passwords, SSH keys, Keychain contents, dSYMs, or notarization credentials in logs or commits.
+Do not tag, push, publish, install over an active release candidate, rotate credentials, delete acceptance/notarization evidence, or replace active release outputs unless the user explicitly requests that action. Never expose Developer ID material, Sparkle private keys, App Store Connect credentials, backend credentials, repository passwords, SSH keys, Keychain contents, dSYMs, or notarization credentials in logs or commits.
 
 A release candidate is not production-ready until all applicable gates are true:
 
-- Version and build metadata are intentional and release notes match.
-- `Scripts/verify-ci.sh` passes locally and on Apple-silicon and Intel macOS 26 CI.
+- Version and build metadata (`MARKETING_VERSION`, `CURRENT_PROJECT_VERSION`) are intentional and `Documentation/RELEASE_NOTES.md` matches.
+- `make verify` passes locally and `.github/workflows/ci.yml` passes on CI.
 - The exact candidate and every nested executable are universal, correctly entitled, timestamp-signed with Developer ID, and identified by checksums and provenance.
 - The stable-signed app installed at `/Applications/Delta.app` matches the verified candidate and passes relevant backup, restore, schedule, Keychain, permission, menu-bar, notification, diagnostics, recovery, accessibility, and update acceptance.
 - Required genuine mounted-network, SFTP, S3-compatible, and other configured provider lifecycles have current evidence; deterministic localhost harnesses remain correctly labeled as supporting evidence.
 - The manual acceptance report is complete, current, and bound to the same commit and candidate.
 - The app and DMG are notarized and stapled, Gatekeeper accepts them, Sparkle verifies the archive/feed signatures, and release evidence identifies the exact source commit and CDHash.
-- `Scripts/verify-production-readiness.sh` passes without bypassing or weakening a gate.
 - Any credential, provider, signing, notarization, hardware, permission, or environment gap is written down rather than inferred away.
 
 ## Handoff expectations
