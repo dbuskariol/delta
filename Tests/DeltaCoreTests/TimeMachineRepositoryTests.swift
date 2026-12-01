@@ -989,6 +989,101 @@ final class TimeMachineRepositoryTests: XCTestCase {
         XCTAssertEqual(try store.loadFiles(from: committedHead).first?.logicalSize, 4)
     }
 
+    func testTransientProactiveLeaseRenewalFailureDoesNotPoisonUnexpiredBackend() throws {
+        let root = FileManager.default.temporaryDirectory
+            .appendingPathComponent("delta-tm-lease-resilience-\(UUID().uuidString)", isDirectory: true)
+        defer { try? FileManager.default.removeItem(at: root) }
+        let remoteURL = root.appendingPathComponent("remote", isDirectory: true)
+        let supportURL = root.appendingPathComponent("support", isDirectory: true)
+        try FileManager.default.createDirectory(at: remoteURL, withIntermediateDirectories: true)
+        try FileManager.default.createDirectory(at: supportURL, withIntermediateDirectories: true)
+
+        let database = try DeltaDatabase(url: root.appendingPathComponent("Delta.sqlite"))
+        let settings = TimeMachineRepositorySettings(
+            volumeName: "LeaseResilience",
+            imageCapacityBytes: 256 * 1_048_576,
+            cacheLimitBytes: 64 * 1_048_576
+        )
+        let repository = BackupRepository(
+            name: "LeaseResilience",
+            backend: .local(path: remoteURL.path),
+            format: .timeMachine,
+            timeMachineSettings: settings
+        )
+        try database.saveRepository(repository)
+
+        let authenticationKey = Data(repeating: 0x3C, count: 32)
+        let local = LocalTimeMachineObjectTransport(rootURL: remoteURL)
+        let seedStore = try TimeMachineGenerationStore(
+            namespace: settings.remoteNamespace,
+            storeID: settings.storeID,
+            authenticationKey: authenticationKey,
+            transport: local
+        )
+        let writerID = UUID()
+        let lease = try seedStore.acquireLease(ownerID: writerID)
+        _ = try seedStore.commit(
+            TimeMachineGenerationCommit(
+                manifest: TimeMachineGenerationManifest(
+                    storeID: settings.storeID,
+                    generation: 1,
+                    parentManifestDigest: nil,
+                    writerID: writerID,
+                    fileShards: []
+                ),
+                objectsByDigest: [String: Data]()
+            ),
+            lease: lease
+        )
+        try seedStore.releaseLease(lease)
+
+        let failWritesFlag = LockedBool(false)
+        let flakyTransport = AnyTimeMachineRemoteObjectTransport(
+            read: local.readObject,
+            readBatch: local.readObjects,
+            writeIfAbsent: { data, path in
+                if failWritesFlag.value {
+                    throw TimeMachineRcloneError.commandFailed(exitCode: 1, message: "transient network outage")
+                }
+                try local.writeObjectIfAbsent(data, at: path)
+            },
+            writeBatchIfAbsent: local.writeObjectsIfAbsent,
+            list: local.listObjects,
+            delete: local.deleteObject
+        )
+        let backend = try TimeMachineDiskBackend(
+            repository: repository,
+            database: database,
+            authenticationKey: authenticationKey,
+            transport: flakyTransport,
+            applicationSupportURL: supportURL
+        )
+
+        // Simulate a transient network blip during proactive lease renewal while the lease is still valid.
+        failWritesFlag.value = true
+        backend.renewLeaseProactively()
+        failWritesFlag.value = false
+
+        // Backend must remain writable and recover cleanly on sync.
+        let writeResponse = backend.handle(
+            request: TimeMachineDiskRequest(
+                operation: .write,
+                path: "history.sparsebundle/bands/0",
+                offset: 0,
+                payloadLength: 4
+            ),
+            payload: Data([9, 8, 7, 6])
+        )
+        XCTAssertEqual(writeResponse.response.errorNumber, 0)
+
+        let syncResponse = backend.handle(
+            request: TimeMachineDiskRequest(operation: .synchronize, wait: true),
+            payload: Data()
+        )
+        XCTAssertEqual(syncResponse.response.errorNumber, 0)
+        XCTAssertEqual(syncResponse.response.generation, 2)
+    }
+
     func testTimeMachinePresentationSelectsTruthfulRecoveryActions() {
         let repositoryID = UUID()
         let storeID = UUID()
@@ -2118,6 +2213,28 @@ private final class LockedTimeMachineStageGate: @unchecked Sendable {
         }
         if delay > 0 {
             Thread.sleep(forTimeInterval: delay)
+        }
+    }
+}
+
+private final class LockedBool: @unchecked Sendable {
+    private let lock = NSLock()
+    private var storedValue: Bool
+
+    init(_ value: Bool) {
+        storedValue = value
+    }
+
+    var value: Bool {
+        get {
+            lock.lock()
+            defer { lock.unlock() }
+            return storedValue
+        }
+        set {
+            lock.lock()
+            storedValue = newValue
+            lock.unlock()
         }
     }
 }

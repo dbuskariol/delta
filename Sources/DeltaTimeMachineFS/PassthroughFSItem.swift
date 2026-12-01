@@ -89,6 +89,13 @@ class PassthroughFSItem: FSItem {
         try self.closeItem()
     }
 
+    deinit {
+        if fileDescriptor >= 0 {
+            _ = Darwin.close(fileDescriptor)
+            fileDescriptor = -1
+        }
+    }
+
     /// Initializes the inode number of the item.
     private func initInode() throws {
         var statResult = stat()
@@ -201,6 +208,11 @@ class PassthroughFSItem: FSItem {
         try openModeQueue.sync {
             if fileDescriptor >= 0, openMode == mode {
                 try validateDescriptorIdentity(fileDescriptor)
+                return
+            }
+            if fileDescriptor >= 0, itemType == .directory {
+                try validateDescriptorIdentity(fileDescriptor)
+                openMode = mode
                 return
             }
             let oldFD = fileDescriptor

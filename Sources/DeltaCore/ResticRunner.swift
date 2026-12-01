@@ -368,31 +368,47 @@ public final class ResticRunner: ResticRunning, @unchecked Sendable {
 
         stdoutPipe.fileHandleForReading.readabilityHandler = { handle in
             stdoutReadLock.lock()
-            defer { stdoutReadLock.unlock() }
             let data = handle.availableData
-            if !data.isEmpty {
-                stdoutCollector.append(data)
-                stdoutLines.append(data)
+            if data.isEmpty {
+                handle.readabilityHandler = nil
+                stdoutReadLock.unlock()
+                return
             }
+            stdoutCollector.append(data)
+            let lines = stdoutLines.consume(data)
+            stdoutReadLock.unlock()
+            stdoutLines.emit(lines)
         }
         stderrPipe.fileHandleForReading.readabilityHandler = { handle in
             stderrReadLock.lock()
-            defer { stderrReadLock.unlock() }
             let data = handle.availableData
-            if !data.isEmpty {
-                stderrCollector.append(data)
-                stderrLines.append(data)
+            if data.isEmpty {
+                handle.readabilityHandler = nil
+                stderrReadLock.unlock()
+                return
             }
+            stderrCollector.append(data)
+            let lines = stderrLines.consume(data)
+            stderrReadLock.unlock()
+            stderrLines.emit(lines)
         }
 
         do {
             try process.run()
         } catch {
+            stdoutPipe.fileHandleForReading.readabilityHandler = nil
+            stderrPipe.fileHandleForReading.readabilityHandler = nil
+            try? stdoutPipe.fileHandleForReading.close()
+            try? stderrPipe.fileHandleForReading.close()
             try? stdinPipe?.fileHandleForWriting.close()
             throw error
         }
+        defer {
+            try? stdoutPipe.fileHandleForReading.close()
+            try? stderrPipe.fileHandleForReading.close()
+        }
         if let sensitiveStandardInput = command.sensitiveStandardInput, let stdinPipe {
-            stdinPipe.fileHandleForWriting.write(sensitiveStandardInput)
+            try? stdinPipe.fileHandleForWriting.write(contentsOf: sensitiveStandardInput)
             try? stdinPipe.fileHandleForWriting.close()
         }
         let controller = runController ?? (stopReasonProvider == nil ? nil : ResticRunController())
@@ -409,19 +425,28 @@ public final class ResticRunner: ResticRunning, @unchecked Sendable {
         stdoutPipe.fileHandleForReading.readabilityHandler = nil
         stderrPipe.fileHandleForReading.readabilityHandler = nil
         stdoutReadLock.lock()
-        let remainingStandardOutput = stdoutPipe.fileHandleForReading.readDataToEndOfFile()
-        stdoutReadLock.unlock()
+        let remainingStandardOutput = (try? stdoutPipe.fileHandleForReading.readToEnd()) ?? Data()
+        let remainingStdoutLines: [String]
         if !remainingStandardOutput.isEmpty {
             stdoutCollector.append(remainingStandardOutput)
-            stdoutLines.append(remainingStandardOutput)
+            remainingStdoutLines = stdoutLines.consume(remainingStandardOutput)
+        } else {
+            remainingStdoutLines = []
         }
+        stdoutReadLock.unlock()
+        stdoutLines.emit(remainingStdoutLines)
+
         stderrReadLock.lock()
-        let remainingStandardError = stderrPipe.fileHandleForReading.readDataToEndOfFile()
-        stderrReadLock.unlock()
+        let remainingStandardError = (try? stderrPipe.fileHandleForReading.readToEnd()) ?? Data()
+        let remainingStderrLines: [String]
         if !remainingStandardError.isEmpty {
             stderrCollector.append(remainingStandardError)
-            stderrLines.append(remainingStandardError)
+            remainingStderrLines = stderrLines.consume(remainingStandardError)
+        } else {
+            remainingStderrLines = []
         }
+        stderrReadLock.unlock()
+        stderrLines.emit(remainingStderrLines)
         stdoutLines.flush()
         stderrLines.flush()
 
@@ -510,12 +535,11 @@ private final class LineEmitter: @unchecked Sendable {
         self.outputHandler = outputHandler
     }
 
-    func append(_ data: Data) {
+    func consume(_ data: Data) -> [String] {
         guard !data.isEmpty else {
-            return
+            return []
         }
-        let lines = completeLines(afterAppending: data)
-        emit(lines)
+        return completeLines(afterAppending: data)
     }
 
     func flush() {
@@ -581,8 +605,8 @@ private final class LineEmitter: @unchecked Sendable {
         return lines
     }
 
-    private func emit(_ lines: [String]) {
-        guard let outputHandler else {
+    func emit(_ lines: [String]) {
+        guard let outputHandler, !lines.isEmpty else {
             return
         }
         for line in lines {
@@ -608,6 +632,9 @@ private final class DataCollector: @unchecked Sendable {
     var stringValue: String {
         lock.lock()
         defer { lock.unlock() }
+        if case let .tail(maximumBytes) = policy, data.count > maximumBytes {
+            return String(decoding: data.suffix(maximumBytes), as: UTF8.self)
+        }
         return String(decoding: data, as: UTF8.self)
     }
 
@@ -634,8 +661,11 @@ private final class DataCollector: @unchecked Sendable {
         case .tail:
             data.append(newData)
             if data.count > maximumBytes {
-                data.removeFirst(data.count - maximumBytes)
                 didTruncate = true
+                let compactionThreshold = maximumBytes + min(maximumBytes, 1_048_576)
+                if data.count >= compactionThreshold {
+                    data = Data(data.suffix(maximumBytes))
+                }
             }
         }
         lock.unlock()

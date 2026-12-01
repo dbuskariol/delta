@@ -1385,15 +1385,34 @@ public final class TimeMachineDiskBackend: @unchecked Sendable {
         timer.resume()
     }
 
-    private func renewLeaseProactively(now: Date = Date()) {
+    internal func renewLeaseProactively(now: Date = Date()) {
+        var renewalError: Error?
         leaseLock.lock()
-        defer { leaseLock.unlock() }
-        guard terminalLeaseError == nil else { return }
-        do {
-            lease = try store.renewLease(lease, duration: 300, now: now)
-        } catch {
-            terminalLeaseError = error
-            try? publishFailure(error)
+        if terminalLeaseError == nil {
+            do {
+                lease = try store.renewLease(lease, duration: 300, now: now)
+            } catch {
+                renewalError = error
+                if Self.isTerminalLeaseError(error) || lease.expiresAt <= now {
+                    terminalLeaseError = error
+                }
+            }
+        }
+        leaseLock.unlock()
+
+        if let renewalError {
+            try? publishFailure(renewalError)
+        }
+    }
+
+    private static func isTerminalLeaseError(_ error: Error) -> Bool {
+        switch error {
+        case TimeMachineObjectStoreError.leaseLost,
+             TimeMachineObjectStoreError.leaseHeld,
+             TimeMachineObjectStoreError.invalidRemoteLease:
+            true
+        default:
+            false
         }
     }
 

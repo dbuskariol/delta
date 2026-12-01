@@ -44,7 +44,7 @@ bootstrap_restic() {
   local version checksums_url checksums_file arm_url amd_url arm_archive amd_archive arm_bin amd_bin
   version="$(json_value restic.version)"
   checksums_url="$(json_value restic.checksums)"
-  checksums_file="$BUILD_DIR/restic-SHA256SUMS"
+  checksums_file="$BUILD_DIR/restic-$version-SHA256SUMS"
   arm_url="$(json_value restic.darwin.arm64)"
   amd_url="$(json_value restic.darwin.amd64)"
   arm_archive="$BUILD_DIR/$(basename "$arm_url")"
@@ -72,7 +72,7 @@ bootstrap_rclone() {
   local version checksums_url checksums_file arm_url amd_url arm_archive amd_archive arm_dir amd_dir arm_bin amd_bin version_output
   version="$(json_value rclone.version)"
   checksums_url="$(json_value rclone.checksums)"
-  checksums_file="$BUILD_DIR/rclone-SHA256SUMS"
+  checksums_file="$BUILD_DIR/rclone-$version-SHA256SUMS"
   arm_url="$(json_value rclone.darwin.arm64)"
   amd_url="$(json_value rclone.darwin.amd64)"
   arm_archive="$BUILD_DIR/$(basename "$arm_url")"

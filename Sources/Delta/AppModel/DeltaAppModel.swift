@@ -331,7 +331,15 @@ final class DeltaAppModel: ObservableObject {
         databaseRefreshTask = Task { [weak self] in
             while !Task.isCancelled {
                 guard let self else { return }
-                try? await Task.sleep(for: .seconds(self.isWorking ? 1 : 8))
+                let intervalSeconds: Int
+                if self.localOperationIsRunning {
+                    intervalSeconds = 5
+                } else if self.isWorking {
+                    intervalSeconds = 2
+                } else {
+                    intervalSeconds = 8
+                }
+                try? await Task.sleep(for: .seconds(intervalSeconds))
                 guard !Task.isCancelled else { return }
                 self.reload()
                 self.refreshSystemState()

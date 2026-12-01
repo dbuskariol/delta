@@ -393,8 +393,9 @@ extension DeltaAppModel {
         guard !trimmed.isEmpty else {
             return
         }
-        let displayMessage = ResticLogFormatter.displayMessage(for: trimmed)
-        let isStatusMessage = ResticLogFormatter.isStatusMessage(trimmed)
+        let progress = ResticLogFormatter.progressSnapshot(for: trimmed)
+        let isStatusMessage = progress != nil
+        let displayMessage = progress?.displayMessage ?? ResticLogFormatter.displayMessage(for: trimmed)
         let liveEvent = ResticOutputEvent(date: event.date, stream: event.stream, message: String(displayMessage.prefix(2_000)))
         if isStatusMessage, lastLiveLogWasStatus, !liveLogLines.isEmpty {
             liveLogLines[liveLogLines.count - 1] = liveEvent
@@ -402,7 +403,7 @@ extension DeltaAppModel {
             liveLogLines.append(liveEvent)
         }
         lastLiveLogWasStatus = isStatusMessage
-        if let progress = ResticLogFormatter.progressSnapshot(for: trimmed) {
+        if let progress {
             activeProgress = progress
             activeDisplayedProgressFraction = BackupProgressEstimator.displayedFraction(
                 for: progress,
