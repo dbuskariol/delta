@@ -1332,6 +1332,78 @@ final class TimeMachineRepositoryTests: XCTestCase {
         }
     }
 
+    func testTimeMachineDestinationDeletionPolicyNeverTrapsUnreachableOrFailedDestinations() {
+        let repositoryID = UUID()
+        let storeID = UUID()
+        let destinationID = UUID().uuidString
+
+        XCTAssertEqual(TimeMachineDestinationDeletionPolicy.mode(for: nil), .removeLocalOnly)
+
+        for lifecycle in [
+            TimeMachineDestinationLifecycle.failed,
+            .disconnected,
+            .needsRepair,
+            .waitingForPermissions,
+            .ready
+        ] {
+            let withoutDestinationID = TimeMachineDestinationState(
+                repositoryID: repositoryID,
+                storeID: storeID,
+                lifecycle: lifecycle,
+                timeMachineDestinationID: nil
+            )
+            XCTAssertEqual(
+                TimeMachineDestinationDeletionPolicy.mode(for: withoutDestinationID),
+                .removeLocalOnly,
+                "Expected local-only removal for \(lifecycle) without saved macOS destination ID"
+            )
+
+            let withDestinationID = TimeMachineDestinationState(
+                repositoryID: repositoryID,
+                storeID: storeID,
+                lifecycle: lifecycle,
+                timeMachineDestinationID: destinationID
+            )
+            XCTAssertEqual(
+                TimeMachineDestinationDeletionPolicy.mode(for: withDestinationID),
+                .removeLocalWithUnverifiedSystemDestination,
+                "Expected unblocked local removal for unreachable \(lifecycle) destination with saved macOS destination ID"
+            )
+        }
+
+        let mounted = TimeMachineDestinationState(
+            repositoryID: repositoryID,
+            storeID: storeID,
+            lifecycle: .mounted,
+            timeMachineDestinationID: destinationID
+        )
+        XCTAssertEqual(
+            TimeMachineDestinationDeletionPolicy.mode(for: mounted),
+            .removeVerifiedSystemAndLocal
+        )
+        XCTAssertEqual(
+            TimeMachineDestinationDeletionPolicy.mode(for: mounted, forceLocalRemoval: true),
+            .removeLocalWithUnverifiedSystemDestination
+        )
+
+        for busyLifecycle in [TimeMachineDestinationLifecycle.preparing, .disconnecting] {
+            let busy = TimeMachineDestinationState(
+                repositoryID: repositoryID,
+                storeID: storeID,
+                lifecycle: busyLifecycle,
+                timeMachineDestinationID: destinationID
+            )
+            XCTAssertEqual(
+                TimeMachineDestinationDeletionPolicy.mode(for: busy),
+                .busyTransition
+            )
+            XCTAssertEqual(
+                TimeMachineDestinationDeletionPolicy.mode(for: busy, forceLocalRemoval: true),
+                .removeLocalWithUnverifiedSystemDestination
+            )
+        }
+    }
+
     func testStorageFailurePresentationKeepsTechnicalObjectIdentityInActivityOnly() {
         let missingPath = "delta-time-machine/v1/store/blobs/sha256/af/secret-digest"
         let missingMessage = TimeMachineDestinationFailurePresentation.userMessage(

@@ -41,6 +41,34 @@ struct DestinationsView: View {
             DestinationEditorView()
                 .environmentObject(model)
         }
+        .confirmationDialog(
+            "Could Not Remove Automatically",
+            isPresented: Binding(
+                get: { model.pendingForceRemovalDestination != nil },
+                set: { isPresented in
+                    if !isPresented {
+                        model.pendingForceRemovalDestination = nil
+                    }
+                }
+            ),
+            presenting: model.pendingForceRemovalDestination
+        ) { request in
+            Button("Remove from Delta Anyway", role: .destructive) {
+                model.pendingForceRemovalDestination = nil
+                model.deleteRepository(request.repository, forceLocalRemoval: true)
+            }
+            Button("Open Time Machine Settings") {
+                model.pendingForceRemovalDestination = nil
+                model.openTimeMachineSettings()
+            }
+            Button("Cancel", role: .cancel) {
+                model.pendingForceRemovalDestination = nil
+            }
+        } message: { request in
+            Text(
+                "\(request.reason)\n\nYou can still remove \"\(request.repository.name)\" from Delta. Remote backup data is not deleted. If this disk still appears in Finder or macOS Time Machine Settings, eject or remove it there."
+            )
+        }
     }
 }
 
@@ -234,9 +262,6 @@ struct DestinationRow: View {
                                 Label("Remove Destination", systemImage: "trash")
                             }
                             .disabled(timeMachineRemovalIsUnavailable)
-                            if timeMachineRemovalRequiresConnection {
-                                Text("Connect this Time Machine disk before removing it from Delta so the saved macOS destination can be verified and removed safely.")
-                            }
                         } label: {
                             Image(systemName: "ellipsis")
                                 .frame(width: 18, height: 18)
@@ -318,23 +343,15 @@ struct DestinationRow: View {
             && model.timeMachineStatesByRepository[destination.id]?.blocksConfigurationChanges == true
     }
 
-    private var timeMachineRemovalRequiresConnection: Bool {
-        guard
-            destination.format == .timeMachine,
-            let state = model.timeMachineStatesByRepository[destination.id]
-        else { return false }
-        return state.lifecycle != .mounted
-            && state.timeMachineDestinationID != nil
+    private var timeMachineRemovalMode: TimeMachineDestinationDeletionMode {
+        guard destination.format == .timeMachine else { return .removeLocalOnly }
+        return TimeMachineDestinationDeletionPolicy.mode(
+            for: model.timeMachineStatesByRepository[destination.id]
+        )
     }
 
     private var timeMachineRemovalIsUnavailable: Bool {
-        guard
-            destination.format == .timeMachine,
-            let state = model.timeMachineStatesByRepository[destination.id]
-        else { return false }
-        return state.lifecycle == .preparing
-            || state.lifecycle == .disconnecting
-            || timeMachineRemovalRequiresConnection
+        timeMachineRemovalMode == .busyTransition
     }
 
     private var timeMachineError: String? {
@@ -384,9 +401,15 @@ struct DestinationRow: View {
         guard destination.format == .timeMachine else {
             return "This removes the destination from Delta, deletes cached restore point metadata, and removes Delta's saved password. Backup data at the destination is not deleted; keep the original encryption password if you may reconnect it later."
         }
-        let systemRemoval = timeMachineIsMounted
-            ? "Delta will remove this verified disk from macOS Time Machine and safely detach it. "
-            : ""
+        let systemRemoval: String
+        switch timeMachineRemovalMode {
+        case .removeVerifiedSystemAndLocal:
+            systemRemoval = "Delta will remove this verified disk from macOS Time Machine and safely detach it. "
+        case .removeLocalWithUnverifiedSystemDestination:
+            systemRemoval = "This Time Machine disk is not currently connected, so Delta cannot automatically remove its saved entry from macOS Time Machine; remove it in macOS Time Machine Settings if it still appears there. "
+        case .removeLocalOnly, .busyTransition:
+            systemRemoval = ""
+        }
         if destination.secretStorageMode == .appManagedKeychain {
             return "\(systemRemoval)Removing this destination deletes Delta's local configuration and bounded cache, but not remote backup data. The encrypted-disk recovery key remains in this Mac's Keychain so the remote disk can be reconnected later; provider credentials must be entered again."
         }

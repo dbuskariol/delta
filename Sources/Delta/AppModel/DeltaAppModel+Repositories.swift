@@ -603,24 +603,40 @@ extension DeltaAppModel {
     }
 
 
-    func deleteRepository(_ repository: BackupRepository) {
+    func deleteRepository(_ repository: BackupRepository, forceLocalRemoval: Bool = false) {
         guard let database = requirePersistentDatabase() else { return }
         var timeMachineRemovalFingerprint: String?
-        if repository.format == .timeMachine,
-           let state = timeMachineStatesByRepository[repository.id] {
-            switch state.lifecycle {
-            case .preparing, .disconnecting:
+        var leavesUnverifiedSystemDestination = false
+        if repository.format == .timeMachine {
+            let state = timeMachineStatesByRepository[repository.id]
+            let removalMode = TimeMachineDestinationDeletionPolicy.mode(
+                for: state,
+                forceLocalRemoval: forceLocalRemoval
+            )
+            switch removalMode {
+            case .busyTransition:
                 alertMessage = "Wait for the current Time Machine disk operation to finish, then remove this destination."
                 return
-            case .mounted:
-                guard preflightCanonicalTimeMachineInstallation() else {
+            case .removeVerifiedSystemAndLocal:
+                if !TimeMachineInstalledApplicationPolicy.isCanonicalInstallation(bundleURL: Bundle.main.bundleURL) {
+                    pendingForceRemovalDestination = ForceRemovalRequest(
+                        repository: repository,
+                        reason: TimeMachineInstalledApplicationPolicy.recoveryMessage
+                    )
                     return
                 }
-                guard preflightTimeMachineFullDiskAccess() else { return }
-                guard timeMachineServiceStatus == .enabled,
-                      timeMachineSetupHelperStatus == .enabled else {
-                    requestTimeMachineSystemAccess()
-                    showSettings(.permissions)
+                if !fullDiskAccessStatus.hasLikelyFullDiskAccess {
+                    pendingForceRemovalDestination = ForceRemovalRequest(
+                        repository: repository,
+                        reason: "Full Disk Access is required before macOS can automatically remove this Time Machine disk."
+                    )
+                    return
+                }
+                if timeMachineServiceStatus != .enabled || timeMachineSetupHelperStatus != .enabled {
+                    pendingForceRemovalDestination = ForceRemovalRequest(
+                        repository: repository,
+                        reason: "Delta's Time Machine background service or setup helper is not enabled, so Delta cannot automatically disconnect this disk from macOS."
+                    )
                     return
                 }
                 let registeredFingerprint = DeltaAppPreferences.string(
@@ -632,17 +648,19 @@ extension DeltaAppModel {
                     registeredFingerprint == currentFingerprint
                 else {
                     synchronizeTimeMachineSystemRegistration()
-                    alertMessage = timeMachineSystemRegistrationError
-                        ?? "Delta is refreshing Time Machine system support for this app version. Try removing the destination again in a moment."
-                    showSettings(.permissions)
+                    pendingForceRemovalDestination = ForceRemovalRequest(
+                        repository: repository,
+                        reason: timeMachineSystemRegistrationError
+                            ?? "Delta is refreshing Time Machine system support for this app version and could not automatically disconnect this disk."
+                    )
                     return
                 }
                 timeMachineRemovalFingerprint = registeredFingerprint
-            default:
-                if state.timeMachineDestinationID != nil {
-                    alertMessage = "Connect this Time Machine disk before removing it from Delta. Delta must verify the mounted disk before safely removing its saved destination from macOS; remote backup data will not be deleted."
-                    return
-                }
+            case .removeLocalWithUnverifiedSystemDestination:
+                leavesUnverifiedSystemDestination = state?.timeMachineDestinationID != nil
+                    || state?.lifecycle == .mounted
+            case .removeLocalOnly:
+                break
             }
         }
         guard !localOperationIsRunning else {
@@ -663,9 +681,10 @@ extension DeltaAppModel {
         )
         let secretStore = self.secretStore
         let requiredTimeMachineFingerprint = timeMachineRemovalFingerprint
+        let leavesUnverifiedSystemEntry = leavesUnverifiedSystemDestination
         Task {
             let result = await Task.detached(priority: .userInitiated) {
-                () -> Result<RepositorySecretCleanupReport, Error> in
+                () -> Result<(cleanupReport: RepositorySecretCleanupReport, localCleanupWarning: String?), Error> in
                 do {
                     let referencingProfileNames = try database.fetchProfiles()
                         .filter { $0.repositoryID == repository.id }
@@ -692,13 +711,27 @@ extension DeltaAppModel {
                             database: database
                         ).removeSystemDestinationAndDisconnect(repository)
                     }
-                    let recoveryKeyRetention = try TimeMachineRecoveryKeyRetentionPreparer(
-                        secretStore: secretStore
-                    ).prepare(repository: repository)
-                    if repository.format == .timeMachine {
-                        try TimeMachineRuntimePaths.removeLocalState(repositoryID: repository.id)
+                    let recoveryKeyRetention: TimeMachineRecoveryKeyRetention?
+                    do {
+                        recoveryKeyRetention = try TimeMachineRecoveryKeyRetentionPreparer(
+                            secretStore: secretStore
+                        ).prepare(repository: repository)
+                    } catch {
+                        if forceLocalRemoval {
+                            recoveryKeyRetention = nil
+                        } else {
+                            throw error
+                        }
                     }
                     try database.deleteRepository(id: repository.id)
+                    var localCleanupWarning: String?
+                    if repository.format == .timeMachine {
+                        do {
+                            try TimeMachineRuntimePaths.removeLocalState(repositoryID: repository.id)
+                        } catch {
+                            localCleanupWarning = SensitiveLogRedactor.redact(error.localizedDescription)
+                        }
+                    }
                     let retainedRecoveryAccounts = Set(
                         recoveryKeyRetention.map { [$0.retainedAccount] } ?? []
                     )
@@ -706,21 +739,33 @@ extension DeltaAppModel {
                         repository: repository,
                         preservingAccounts: retainedRecoveryAccounts
                     )
-                    if cleanupReport.isFullyCleaned {
-                        let recoveryDetail = recoveryKeyRetention != nil
-                            ? " Its encrypted-disk recovery key remains in this Mac's Keychain."
-                            : ""
+                    let recoveryDetail = recoveryKeyRetention != nil
+                        ? " Its encrypted-disk recovery key remains in this Mac's Keychain."
+                        : ""
+                    let systemEntryDetail = leavesUnverifiedSystemEntry
+                        ? " If this disk still appears in macOS Time Machine Settings, remove it there too."
+                        : ""
+                    if cleanupReport.isFullyCleaned && localCleanupWarning == nil {
                         try? database.appendEvent(
                             EventLog(
                                 level: .info,
-                                message: "Destination '\(repository.name)' was removed from Delta.\(recoveryDetail)"
+                                message: "Destination '\(repository.name)' was removed from Delta.\(recoveryDetail)\(systemEntryDetail)"
                             )
                         )
                     } else {
-                        let message = "Destination '\(repository.name)' was removed from Delta, but \(cleanupReport.failures.count) saved password \(cleanupReport.failures.count == 1 ? "item" : "items") could not be removed."
-                        try? database.appendEvent(EventLog(level: .warning, message: message))
+                        var parts = ["Destination '\(repository.name)' was removed from Delta."]
+                        if !cleanupReport.isFullyCleaned {
+                            parts.append("\(cleanupReport.failures.count) saved password \(cleanupReport.failures.count == 1 ? "item" : "items") could not be removed.")
+                        }
+                        if let localCleanupWarning {
+                            parts.append("Some local cache files could not be deleted yet: \(localCleanupWarning)")
+                        }
+                        if !systemEntryDetail.isEmpty {
+                            parts.append(systemEntryDetail.trimmingCharacters(in: .whitespaces))
+                        }
+                        try? database.appendEvent(EventLog(level: .warning, message: parts.joined(separator: " ")))
                     }
-                    return .success(cleanupReport)
+                    return .success((cleanupReport: cleanupReport, localCleanupWarning: localCleanupWarning))
                 } catch {
                     return .failure(error)
                 }
@@ -730,10 +775,16 @@ extension DeltaAppModel {
             isWorking = false
             activeOperation = nil
             switch result {
-            case let .success(cleanupReport):
-                if !cleanupReport.isFullyCleaned, let first = cleanupReport.failures.first {
-                    let message = "Destination '\(repository.name)' was removed from Delta, but \(cleanupReport.failures.count) saved password \(cleanupReport.failures.count == 1 ? "item" : "items") could not be removed."
-                    alertMessage = "\(message) The first failure was \(first.purpose): \(first.message)"
+            case let .success(outcome):
+                var warnings: [String] = []
+                if !outcome.cleanupReport.isFullyCleaned, let first = outcome.cleanupReport.failures.first {
+                    warnings.append("Destination '\(repository.name)' was removed from Delta, but \(outcome.cleanupReport.failures.count) saved password \(outcome.cleanupReport.failures.count == 1 ? "item" : "items") could not be removed. The first failure was \(first.purpose): \(first.message)")
+                }
+                if let localCleanupWarning = outcome.localCleanupWarning {
+                    warnings.append("Delta removed '\(repository.name)' from its configuration, but could not delete all local cache files yet: \(localCleanupWarning)")
+                }
+                if !warnings.isEmpty {
+                    alertMessage = warnings.joined(separator: " ")
                 }
                 reload()
                 if repository.format == .timeMachine {
@@ -742,9 +793,17 @@ extension DeltaAppModel {
             case let .failure(error):
                 invalidateTimeMachineSetupHelperReadiness(
                     for: error,
-                    showsPermissions: true
+                    showsPermissions: false
                 )
-                alertMessage = SensitiveLogRedactor.redact(error.localizedDescription)
+                let redactedMessage = SensitiveLogRedactor.redact(error.localizedDescription)
+                if repository.format == .timeMachine, !forceLocalRemoval {
+                    pendingForceRemovalDestination = ForceRemovalRequest(
+                        repository: repository,
+                        reason: redactedMessage
+                    )
+                } else {
+                    alertMessage = redactedMessage
+                }
             }
         }
     }
