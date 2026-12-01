@@ -2,18 +2,46 @@
 set -euo pipefail
 
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-source "$ROOT_DIR/Scripts/lib/delta-release.sh"
+
+DELTA_EXPECTED_BUNDLE_ID="com.delta.backup"
+DELTA_EXPECTED_MINIMUM_SYSTEM="26.0"
+DELTA_EXPECTED_TEAM_ID="${DELTA_DEVELOPMENT_TEAM:-BJCVJ5G7MJ}"
+
+delta_fail() {
+  printf 'error: %s\n' "$*" >&2
+  exit 1
+}
+
+delta_plist_value() {
+  /usr/libexec/PlistBuddy -c "Print :$1" "$2" 2>/dev/null || true
+}
+
+delta_codesign_details() {
+  /usr/bin/codesign -dvv "$1" 2>&1 || true
+}
+
+delta_signature_team() {
+  /usr/bin/awk -F= '/^TeamIdentifier=/{print $2; exit}' <<<"$(delta_codesign_details "$1")"
+}
+
+delta_signature_cdhash() {
+  /usr/bin/awk -F= '/^CDHash=/{print $2; exit}' <<<"$(delta_codesign_details "$1")"
+}
+
+delta_assert_immutable_build_identity() {
+  local current_version="$1" current_build="$2" current_cdhash="$3"
+  local new_version="$4" new_build="$5" new_cdhash="$6"
+  if [[ "$current_version" == "$new_version" && "$current_build" == "$new_build" && -n "$current_cdhash" && "$current_cdhash" != "$new_cdhash" ]]; then
+    delta_fail "refusing to overwrite Delta $new_version ($new_build) with a different build hash; bump CURRENT_PROJECT_VERSION first"
+  fi
+}
 
 APP_SOURCE="${1:-$ROOT_DIR/dist/Delta.app}"
 INSTALL_DIR="${DELTA_INSTALL_DIR:-/Applications}"
 APP_TARGET="$INSTALL_DIR/Delta.app"
 
 if [[ ! -d "$APP_SOURCE" ]]; then
-  "$ROOT_DIR/Scripts/build-app.sh"
-fi
-
-if [[ ! -d "$APP_SOURCE" ]]; then
-  printf "Delta.app was not found at %s\n" "$APP_SOURCE" >&2
+  printf "Delta.app was not found at %s (build first with 'make build' or pass an explicit .app path)\n" "$APP_SOURCE" >&2
   exit 1
 fi
 

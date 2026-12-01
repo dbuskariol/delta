@@ -44,11 +44,7 @@ PRODUCT_LANGUAGE_FILES=(
   docs
   Sources
   Packaging
-  "Scripts/build-app.sh"
-  "Scripts/generate-appcast.sh"
   "Scripts/install-app.sh"
-  "Scripts/package-update.sh"
-  "Scripts/verify-release.sh"
   "Scripts/verify-restic-surface.sh"
   "Scripts/verify-tools.sh"
 )

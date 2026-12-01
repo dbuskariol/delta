@@ -144,18 +144,26 @@ Requirements:
 - Network access for initial package resolution and bundled-tool bootstrap
 
 ```sh
-Scripts/bootstrap-tools.sh
-swift test
-Scripts/verify-ci.sh
+make bootstrap-tools
+make test
+make verify
 ```
 
-`Scripts/verify-ci.sh` is the certificate-free CI gate. It checks Swift tests, Debug and Release builds, strict metadata and privacy configuration, scripts, bundled tools, product language, packaged-app behavior, deterministic restic lifecycles, and fail-closed release assumptions. Its ad-hoc FSKit extension is intentionally inert and verified to contain neither the restricted module entitlement nor a provisioning profile; shipping validation separately requires both. GitHub executes the same gate on native Apple-silicon and Intel macOS 26 runners.
+Standardized local dev targets in `Makefile`:
 
-Identity-sensitive acceptance uses a stable Apple Development or Developer ID-signed app installed in `/Applications`. Replacing it with an ad-hoc or differently signed build can invalidate Keychain access and macOS privacy approvals. Use the guarded installer only with an intended stable identity:
+- `make build` — Debug build for the host architecture
+- `make test` — Debug unit tests via `xcodebuild` (no signing required)
+- `make run` — Build and launch the Debug `.app`
+- `make verify` — Tests + `git diff --check` + unsigned universal (`arm64` + `x86_64`) Release build
+- `make bootstrap-tools` — Download and verify universal `restic` and `rclone` binaries
+- `make clean` — Remove DerivedData and `dist/`
+
+CI runs the shared `dbuskariol/macos-release-kit` workflow (`.github/workflows/ci.yml`), which executes tests, checks `git diff --check`, and verifies an unsigned universal Release build on `macos-26`.
+
+Identity-sensitive acceptance uses a stable Apple Development or Developer ID-signed app installed in `/Applications`. Replacing it with an ad-hoc or differently signed build can invalidate Keychain access and macOS privacy approvals. Use the guarded installer only with an intended stable signed bundle:
 
 ```sh
-Scripts/build-release.sh
-Scripts/install-app.sh dist/Delta.app
+Scripts/install-app.sh /path/to/Delta.app
 ```
 
 The installer verifies the bundle identifier, minimum macOS version, signing team, designated requirement, and post-install bundle before replacing the installed app. Release distribution remains a separate, stricter process.

@@ -2,8 +2,25 @@
 set -euo pipefail
 
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-# shellcheck source=Scripts/lib/delta-release.sh
-source "$ROOT_DIR/Scripts/lib/delta-release.sh"
+
+DELTA_EXPECTED_TEAM_ID="${DELTA_DEVELOPMENT_TEAM:-BJCVJ5G7MJ}"
+
+delta_fail() {
+  printf 'error: %s\n' "$*" >&2
+  exit 1
+}
+
+delta_plist_value() {
+  /usr/libexec/PlistBuddy -c "Print :$1" "$2" 2>/dev/null || true
+}
+
+delta_signature_team() {
+  /usr/bin/codesign -dvv "$1" 2>&1 | /usr/bin/awk -F= '/^TeamIdentifier=/{print $2; exit}'
+}
+
+delta_signature_cdhash() {
+  /usr/bin/codesign -dvv "$1" 2>&1 | /usr/bin/awk -F= '/^CDHash=/{print $2; exit}'
+}
 
 APP_PATH="${1:-/Applications/Delta.app}"
 EVIDENCE="${2:-${DELTA_TIME_MACHINE_SYSTEM_ACCEPTANCE_EVIDENCE:-$ROOT_DIR/dist/time-machine-system-support/latest.txt}}"
@@ -41,13 +58,15 @@ evidence_value() {
   printf '%s\n' "$value"
 }
 
-IFS=$'\t' read -r VERSION BUILD < <(delta_assert_release_metadata "$ROOT_DIR")
-export DELTA_EXPECTED_RELEASE_VERSION="$VERSION"
-export DELTA_EXPECTED_RELEASE_BUILD="$BUILD"
-delta_assert_release_app "$APP_PATH" "$DELTA_EXPECTED_TEAM_ID"
-delta_assert_notarized_app "$APP_PATH"
-
 INFO_PLIST="$APP_PATH/Contents/Info.plist"
+VERSION="$(delta_plist_value CFBundleShortVersionString "$INFO_PLIST")"
+BUILD="$(delta_plist_value CFBundleVersion "$INFO_PLIST")"
+[[ -n "$VERSION" && -n "$BUILD" ]] || delta_fail "installed app is missing version metadata"
+/usr/bin/codesign --verify --strict --deep "$APP_PATH" || delta_fail "installed app failed codesign verification"
+[[ "$(delta_signature_team "$APP_PATH")" == "$DELTA_EXPECTED_TEAM_ID" ]] || delta_fail "installed app team does not match $DELTA_EXPECTED_TEAM_ID"
+/usr/bin/xcrun stapler validate "$APP_PATH" >/dev/null 2>&1 || delta_fail "installed app is not notarized/stapled"
+/usr/sbin/spctl --assess --type execute "$APP_PATH" >/dev/null 2>&1 || delta_fail "installed app failed Gatekeeper assessment"
+
 HELPER_EXECUTABLE="$APP_PATH/Contents/MacOS/DeltaTimeMachineHelper"
 APP_CDHASH="$(delta_signature_cdhash "$APP_PATH")"
 HELPER_CDHASH="$(delta_signature_cdhash "$HELPER_EXECUTABLE")"

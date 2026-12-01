@@ -7,12 +7,15 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		01E2E215752A5A94A172F1F5 /* RestoreView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 24070FB33B36D8003A7BA35C /* RestoreView.swift */; };
 		04B79BADB8835A3B949AC3DC /* GRDB in Frameworks */ = {isa = PBXBuildFile; productRef = 15A7EE11B4F68F429B02D4E5 /* GRDB */; };
 		097A404E4414515E28E764D6 /* SecurityScopedBookmarkStoreTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9665691705094DCCCCB0B6C5 /* SecurityScopedBookmarkStoreTests.swift */; };
 		0ABD788A6172D098AA38F81D /* AcceptancePreferencesCommand.swift in Sources */ = {isa = PBXBuildFile; fileRef = BE6A815EB59DE930FD35BD00 /* AcceptancePreferencesCommand.swift */; };
 		0C0B3C4C6A95D0A54437C961 /* TimeMachineObjectStoreTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 42C94431EB6785F6DF076B38 /* TimeMachineObjectStoreTests.swift */; };
+		0D57200137B75567887DAEC2 /* DashboardView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1BF50DDF5CE25C813B8B8E31 /* DashboardView.swift */; };
 		1010E77376AD7E9446B0D889 /* TimeMachineSparseFileSessionTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 51B17C943FFC19F3609A24A6 /* TimeMachineSparseFileSessionTests.swift */; };
 		1328BD13947B4A7BB630D181 /* com.delta.backup.agent.plist in CopyFiles */ = {isa = PBXBuildFile; fileRef = 0ADB0DD0967BA62D3FC96293 /* com.delta.backup.agent.plist */; };
+		1573B530B7397BC6AE654AFB /* DeltaAppModel+Profiles.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7D2427A5ED67B101ECEA39CF /* DeltaAppModel+Profiles.swift */; };
 		18235B69F4930A2716436777 /* PassthroughFSItem.swift in Sources */ = {isa = PBXBuildFile; fileRef = B9984386210742AF4962D03A /* PassthroughFSItem.swift */; };
 		18ACB2ECC45697909B9B2529 /* ExternalBackendAcceptanceContractTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 27C19FB33A107F678CEFAAF8 /* ExternalBackendAcceptanceContractTests.swift */; };
 		19C61705D8624321BC231400 /* PassthroughFSVolume.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9A83E0172B49C4020A27FB07 /* PassthroughFSVolume.swift */; };
@@ -29,12 +32,14 @@
 		35BC803C15D7A9E52CE023D3 /* ResticIntegrationTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = FB6AC70C7ED86BC4D033C111 /* ResticIntegrationTests.swift */; };
 		39FDF2E5C9CB29118E006EA5 /* MenuBarStatusView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8D64AAF0246FEBF54B67CBDA /* MenuBarStatusView.swift */; };
 		3A6CAA4DC0006E9EFDFB2C92 /* main.swift in Sources */ = {isa = PBXBuildFile; fileRef = F511A4B48ED27DAFC1159C9A /* main.swift */; };
+		3C557AC17EB0875099130142 /* SharedComponents.swift in Sources */ = {isa = PBXBuildFile; fileRef = F7A9556146556CE174E30C72 /* SharedComponents.swift */; };
 		3D2FF8C37FCA8C0076780DAD /* KeychainSecretStoreTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7346DAB2492303B2A5B3CE07 /* KeychainSecretStoreTests.swift */; };
 		3E7969288112374048C7FF7F /* PassthroughFSVolume+Operations.swift in Sources */ = {isa = PBXBuildFile; fileRef = AC0827343F78B6EDA4394173 /* PassthroughFSVolume+Operations.swift */; };
 		40C27F74B34ED62E9767EBF1 /* DeltaCore in Frameworks */ = {isa = PBXBuildFile; productRef = F7D80717532F9662C11EDEAD /* DeltaCore */; };
 		40E65388FB91C66C66D3953B /* main.swift in Sources */ = {isa = PBXBuildFile; fileRef = B45E62126F25F6AC3A5F7216 /* main.swift */; };
 		43ABEBB2D6173FC5C6C90757 /* DeltaAppPreferencesTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = DB51075B150C5939DB1710E6 /* DeltaAppPreferencesTests.swift */; };
 		4962F97FD0FB6AC0CF6DCCD0 /* DeltaSecretBridgeInvocationTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = D0C2927B1805F99361D0CF8C /* DeltaSecretBridgeInvocationTests.swift */; };
+		57EB3C8FE63DCE5ECAAA9B27 /* DeltaAppModel+Operations.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3E3B6557365E6E46B8701C4A /* DeltaAppModel+Operations.swift */; };
 		5CA7A8F074245167F537EC33 /* DeltaStatusItemController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7C8EBC5743918653A990E127 /* DeltaStatusItemController.swift */; };
 		5DD0CCE7BF121A443112B0F7 /* TimeMachineSystemControllerTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3D0958C764A3580F2B7B3BF3 /* TimeMachineSystemControllerTests.swift */; };
 		5E74A2864D611C95D4B16C53 /* BackupRepositoryValidatorTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 60662F8E292C6D0E19930606 /* BackupRepositoryValidatorTests.swift */; };
@@ -47,6 +52,7 @@
 		66BB43D03ECF6E37BBB88024 /* main.swift in Sources */ = {isa = PBXBuildFile; fileRef = 21481C079AB6867C30A4F3FD /* main.swift */; };
 		693D234D9E946657B9F130A6 /* AcceptanceMenuBarSurfaceCommand.swift in Sources */ = {isa = PBXBuildFile; fileRef = B999257F396A0F64F0398EED /* AcceptanceMenuBarSurfaceCommand.swift */; };
 		718D7BA0F53FD16A248A29F6 /* MenuBarActionAvailabilityTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2D46869C8CBD03EC85C534F3 /* MenuBarActionAvailabilityTests.swift */; };
+		7277EC0DC6E8F9713304B208 /* DestinationEditorView.swift in Sources */ = {isa = PBXBuildFile; fileRef = E003EEA1E788143B795291F3 /* DestinationEditorView.swift */; };
 		779C55FFC9CDD76CFC9512AE /* com.delta.backup.timemachine.helper.plist in CopyFiles */ = {isa = PBXBuildFile; fileRef = 1D725DB5ED6A63AE23A629F2 /* com.delta.backup.timemachine.helper.plist */; };
 		7B695AD87646FFE3B689FEAD /* restic in CopyFiles */ = {isa = PBXBuildFile; fileRef = 94F7A5586AACBFE334A09F59 /* restic */; settings = {ATTRIBUTES = (CodeSignOnCopy, ); }; };
 		826BE6760F669CA08894D664 /* Delta.icns in Resources */ = {isa = PBXBuildFile; fileRef = 6997F645BACBEC9B5B9E0413 /* Delta.icns */; };
@@ -60,11 +66,13 @@
 		93FB219683BAD3F579598B93 /* BackupIssueTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2FA439C7D5363A04D7F1A12A /* BackupIssueTests.swift */; };
 		94C36C73CBAFBB503D39CE79 /* DeltaTimeMachineIPC in Frameworks */ = {isa = PBXBuildFile; productRef = 4E61F0A7ADAFE98E83BC27B5 /* DeltaTimeMachineIPC */; };
 		97F0B424B51A73F204EE2824 /* DeltaTimeMachineHelper in Embed Dependencies */ = {isa = PBXBuildFile; fileRef = 86C56F83E409633F5A23C81B /* DeltaTimeMachineHelper */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
+		992C93DA847C4F2AFF1DD9AF /* DeltaAppModel+Repositories.swift in Sources */ = {isa = PBXBuildFile; fileRef = C89E3EDC8BC3E8FFC7EB2E79 /* DeltaAppModel+Repositories.swift */; };
 		99FA22EB79350F602FA9282A /* ModelDisplayNameTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3EEDDA234F5F66B29F47427B /* ModelDisplayNameTests.swift */; };
 		9C0B85D88F5122E1BE31BB38 /* DeltaCore in Frameworks */ = {isa = PBXBuildFile; productRef = B0A7C44860E1D7AFDB407D74 /* DeltaCore */; };
 		9CC7D9A3105FC793C30D908F /* DatabaseTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2473445B9D9A9D881B483BC /* DatabaseTests.swift */; };
 		9E2C0447088C8FC630633F5F /* SettingsSurfaceContractTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = D6BF102EB1BD98E5D5657FFF /* SettingsSurfaceContractTests.swift */; };
 		A16862EEE844387DE467AE1E /* MenuBarSurfaceContractTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 13B30181189C15B52C4319A1 /* MenuBarSurfaceContractTests.swift */; };
+		A4AE58DC2A3105E698E715EC /* ActivityView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F7F47FA45A371B7F7B9515F2 /* ActivityView.swift */; };
 		A51D3491AFA4BB45BF7F717F /* PassthroughFileSystem.swift in Sources */ = {isa = PBXBuildFile; fileRef = 10196CAA6E6DA4D415D44884 /* PassthroughFileSystem.swift */; };
 		A58CA0BFC077F1A0A4929204 /* RepositoryPasswordManagerTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = BD662A2D16D0727151CA40FF /* RepositoryPasswordManagerTests.swift */; };
 		A5AD5E1873CEC9AEE66D3B8C /* DeltaTimeMachineIPC in Frameworks */ = {isa = PBXBuildFile; productRef = 1148BD9565EAD9427CB24168 /* DeltaTimeMachineIPC */; };
@@ -72,11 +80,16 @@
 		A75662335E4E43BBF9D94D6E /* BackupExcludePatternParserTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0AC7E62B0B40B2E457A5EF13 /* BackupExcludePatternParserTests.swift */; };
 		A98E22B8FD33BCC2525064DD /* TimeMachineRecoveryKeyRetentionTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 88D34DF5B9046FC3496F4324 /* TimeMachineRecoveryKeyRetentionTests.swift */; };
 		AA07C1A4FA04DD7B0948A1E5 /* BackupSourceAccessCheckerTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B2D20B1B7700FF8516BD2AD6 /* BackupSourceAccessCheckerTests.swift */; };
+		AAD5D557C7A88DB7CD8FA091 /* DeltaAppModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 001A442050A027E368EB32E9 /* DeltaAppModel.swift */; };
+		ABE64C5D9B3C22DE5F858A38 /* DeltaAppModel+SystemAndDiagnostics.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0E7D11907E373B2B22E31866 /* DeltaAppModel+SystemAndDiagnostics.swift */; };
 		AC6CD51F2737E3A0515DC177 /* DeltaTimeMachineIPC in Frameworks */ = {isa = PBXBuildFile; productRef = 970FBF88E9F3DB7DBF6059D2 /* DeltaTimeMachineIPC */; };
+		AC9A709F7F0983881CA84A0F /* ProfileEditorView.swift in Sources */ = {isa = PBXBuildFile; fileRef = E70E7520BBE6A2725397FE14 /* ProfileEditorView.swift */; };
 		AE0B72E51C791D06EBEE26B3 /* BackupProgressEstimatorTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = D3D4771174A3C1D3954A2208 /* BackupProgressEstimatorTests.swift */; };
 		B0A5501150894AA490522AAA /* RestorePointSelectionTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 32B059142DCC54DC33391574 /* RestorePointSelectionTests.swift */; };
 		BB1F237EECF13DBF7BA3B2E9 /* SoftwareUpdateController.swift in Sources */ = {isa = PBXBuildFile; fileRef = EF15AA707E58E0D6314C6448 /* SoftwareUpdateController.swift */; };
+		BF8B7E86977A94D3B2EAA497 /* DestinationsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = E279F1DAE3618A7332EFAF49 /* DestinationsView.swift */; };
 		C2E6FAD3D446EC722568209C /* DeltaApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 408CAF3A34551DD8211A0E5D /* DeltaApp.swift */; };
+		CC59EDCE32D0F5D6988C1378 /* BackupsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = DD92AE600FB4DA17F0C2627E /* BackupsView.swift */; };
 		CCFA980714E8C8E5E657E30D /* DeltaTimeMachineFSExtension.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9375DA963512344855C6BCA5 /* DeltaTimeMachineFSExtension.swift */; };
 		CF19A0A67A1BDBAD14A3DBC5 /* TimeMachineStoreBootstrapTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 513C89046C7907E7437F4087 /* TimeMachineStoreBootstrapTests.swift */; };
 		CF98F7E1409F4EC0AA417050 /* ResticCommandTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = AFB74FA5A66EF2594ABA0131 /* ResticCommandTests.swift */; };
@@ -91,27 +104,14 @@
 		D9FA9D63A1F7A0E8FB50B7CF /* DeltaCore in Frameworks */ = {isa = PBXBuildFile; productRef = 7BDCDF2D53DC627A5FD4D8A1 /* DeltaCore */; };
 		E0263CD9239CF4A2BF03D2D8 /* DeltaRemoteFileClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = A00896BE7169CA901E1776D7 /* DeltaRemoteFileClient.swift */; };
 		EB5B4083BB8AC105DB6993E7 /* BackupCoordinatorPolicyTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5A8390A42C8E8A373ADA3D68 /* BackupCoordinatorPolicyTests.swift */; };
+		F211D5C8B13CC48EF5C86888 /* DeltaAppModel+TimeMachine.swift in Sources */ = {isa = PBXBuildFile; fileRef = 67DFE9F85B255F1C97E6C6EE /* DeltaAppModel+TimeMachine.swift */; };
+		F33FE5983D069721FCB479B9 /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 109B9D624DC076D0223125A4 /* SettingsView.swift */; };
+		F45F8A5B28983EE674C47F2E /* ContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5CF6416118CAE39F55FC62A6 /* ContentView.swift */; };
 		F8EABC77914D984C2C033FE8 /* main.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4A858D46FB140BF355087590 /* main.swift */; };
 		F9EE161871FAC8D71CD58822 /* BackupProfileValidatorTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 087E559C37295F9E4361047A /* BackupProfileValidatorTests.swift */; };
 		FD49626B62BA9BCD2F8044A7 /* AppDirectoriesTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10ED99C37CABF597A584C91 /* AppDirectoriesTests.swift */; };
 		FDBDB2DB4F064758B6487E1C /* rclone in CopyFiles */ = {isa = PBXBuildFile; fileRef = CDB65970E85BEF26A0DDCE11 /* rclone */; settings = {ATTRIBUTES = (CodeSignOnCopy, ); }; };
 		FE2FAA75A3DC4A24885543CE /* DeltaTimeMachineService in Embed Dependencies */ = {isa = PBXBuildFile; fileRef = 92E49036B033AD7B16A42F00 /* DeltaTimeMachineService */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
-		2B2CD1F76D81BAF3F3B769BE /* DeltaAppModel+Operations.swift in Sources */ = {isa = PBXBuildFile; fileRef = B8766F1422AA04EB2F4282EE /* DeltaAppModel+Operations.swift */; };
-		8B5D809E834E56C9F3EA9555 /* DeltaAppModel+Profiles.swift in Sources */ = {isa = PBXBuildFile; fileRef = B3D78D17E9CF3382D840E254 /* DeltaAppModel+Profiles.swift */; };
-		D422A1735F8EE038C2F5DFF4 /* DeltaAppModel+Repositories.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2ECF0BACA28FDB7096BCDB67 /* DeltaAppModel+Repositories.swift */; };
-		545CB42FE9460EC7B9A1C1EE /* DeltaAppModel+SystemAndDiagnostics.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8B9FC76A6C5CB43AFBA18792 /* DeltaAppModel+SystemAndDiagnostics.swift */; };
-		15BEAA1883F92A9AAA2F9E0F /* DeltaAppModel+TimeMachine.swift in Sources */ = {isa = PBXBuildFile; fileRef = 009649919326A8D9AA8F468A /* DeltaAppModel+TimeMachine.swift */; };
-		E365570DFB2F0A317E5E2D60 /* DeltaAppModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2A68A2CF926E2A21194CE3A6 /* DeltaAppModel.swift */; };
-		2CC04C0F381085D92428BF5D /* ActivityView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6AE3046D17F7831782FE7F33 /* ActivityView.swift */; };
-		46B3F18DD50D76C8B7B4F4C7 /* BackupsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = FB9F4EE82FD4DC8DE8A421DC /* BackupsView.swift */; };
-		F68CBD3A9796CE4D9F1D1F56 /* ContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 884445C064688C0C6027D175 /* ContentView.swift */; };
-		6A633AF1DEAD3895FD47DBE2 /* DashboardView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4A804EAE92A5DFE59F753A3B /* DashboardView.swift */; };
-		E57965E626B1E4C7929DEE81 /* DestinationEditorView.swift in Sources */ = {isa = PBXBuildFile; fileRef = E3A63FCCA1CBA9157C23307F /* DestinationEditorView.swift */; };
-		12A3086B4E7355F0A1320A0B /* DestinationsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 90FFBC6F0BFBA5BDA4933875 /* DestinationsView.swift */; };
-		4FA1F78DCE4E01FC871F34F5 /* ProfileEditorView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 843FE789CBEBEE4774452123 /* ProfileEditorView.swift */; };
-		25FDB445ACEFC91DBFE27A4D /* RestoreView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5C908D5900339E2F73955A1F /* RestoreView.swift */; };
-		9996A3E9125B4558241A06A0 /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 47685B5E14983A5197B11570 /* SettingsView.swift */; };
-		925CBF285B27E96FFD217A05 /* SharedComponents.swift in Sources */ = {isa = PBXBuildFile; fileRef = F61461D308A6DBBC3F3439F6 /* SharedComponents.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -157,26 +157,15 @@
 			isa = PBXCopyFilesBuildPhase;
 			buildActionMask = 2147483647;
 			dstPath = "";
-			dstSubfolderSpec = 7;
+			dstSubfolderSpec = 6;
 			files = (
-				64141E1D0FB14802AB8BC078 /* DeltaAgent in Embed Dependencies */,
-				FE2FAA75A3DC4A24885543CE /* DeltaTimeMachineService in Embed Dependencies */,
+				2578751D52B2A1C0927C8DFE /* DeltaSecretBridge in Embed Dependencies */,
+				97F0B424B51A73F204EE2824 /* DeltaTimeMachineHelper in Embed Dependencies */,
 			);
 			name = "Embed Dependencies";
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 		244BD7518ACCA23E79B5CF22 /* CopyFiles */ = {
-			isa = PBXCopyFilesBuildPhase;
-			buildActionMask = 2147483647;
-			dstPath = "";
-			dstSubfolderSpec = 6;
-			files = (
-				FDBDB2DB4F064758B6487E1C /* rclone in CopyFiles */,
-				7B695AD87646FFE3B689FEAD /* restic in CopyFiles */,
-			);
-			runOnlyForDeploymentPostprocessing = 0;
-		};
-		4EBDA5373A2DC6BF8F2D0665 /* CopyFiles */ = {
 			isa = PBXCopyFilesBuildPhase;
 			buildActionMask = 2147483647;
 			dstPath = Contents/Library/LaunchAgents;
@@ -187,14 +176,24 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
-		66D5B566A50B1DFC1A656269 /* Embed Dependencies */ = {
+		4EBDA5373A2DC6BF8F2D0665 /* CopyFiles */ = {
 			isa = PBXCopyFilesBuildPhase;
 			buildActionMask = 2147483647;
 			dstPath = "";
 			dstSubfolderSpec = 6;
 			files = (
-				2578751D52B2A1C0927C8DFE /* DeltaSecretBridge in Embed Dependencies */,
-				97F0B424B51A73F204EE2824 /* DeltaTimeMachineHelper in Embed Dependencies */,
+				FDBDB2DB4F064758B6487E1C /* rclone in CopyFiles */,
+				7B695AD87646FFE3B689FEAD /* restic in CopyFiles */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		66D5B566A50B1DFC1A656269 /* Embed Dependencies */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = Contents/Extensions;
+			dstSubfolderSpec = 1;
+			files = (
+				87EF065D9A9B2A5639F527C1 /* DeltaTimeMachineFS.appex in Embed Dependencies */,
 			);
 			name = "Embed Dependencies";
 			runOnlyForDeploymentPostprocessing = 0;
@@ -212,10 +211,11 @@
 		9A72168F974738C92F8D1A57 /* Embed Dependencies */ = {
 			isa = PBXCopyFilesBuildPhase;
 			buildActionMask = 2147483647;
-			dstPath = Contents/Extensions;
-			dstSubfolderSpec = 1;
+			dstPath = "";
+			dstSubfolderSpec = 7;
 			files = (
-				87EF065D9A9B2A5639F527C1 /* DeltaTimeMachineFS.appex in Embed Dependencies */,
+				64141E1D0FB14802AB8BC078 /* DeltaAgent in Embed Dependencies */,
+				FE2FAA75A3DC4A24885543CE /* DeltaTimeMachineService in Embed Dependencies */,
 			);
 			name = "Embed Dependencies";
 			runOnlyForDeploymentPostprocessing = 0;
@@ -223,17 +223,22 @@
 /* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
+		001A442050A027E368EB32E9 /* DeltaAppModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DeltaAppModel.swift; sourceTree = "<group>"; };
 		00632DC27CA31A89C062893D /* TimeMachineRepositoryTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TimeMachineRepositoryTests.swift; sourceTree = "<group>"; };
 		087E559C37295F9E4361047A /* BackupProfileValidatorTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BackupProfileValidatorTests.swift; sourceTree = "<group>"; };
 		0AC7E62B0B40B2E457A5EF13 /* BackupExcludePatternParserTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BackupExcludePatternParserTests.swift; sourceTree = "<group>"; };
 		0ADB0DD0967BA62D3FC96293 /* com.delta.backup.agent.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = com.delta.backup.agent.plist; sourceTree = "<group>"; };
+		0E7D11907E373B2B22E31866 /* DeltaAppModel+SystemAndDiagnostics.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "DeltaAppModel+SystemAndDiagnostics.swift"; sourceTree = "<group>"; };
 		10196CAA6E6DA4D415D44884 /* PassthroughFileSystem.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PassthroughFileSystem.swift; sourceTree = "<group>"; };
 		105B76879B8FC480030A19BE /* AcceptanceScheduledAgentCommand.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AcceptanceScheduledAgentCommand.swift; sourceTree = "<group>"; };
+		109B9D624DC076D0223125A4 /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsView.swift; sourceTree = "<group>"; };
 		13B30181189C15B52C4319A1 /* MenuBarSurfaceContractTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MenuBarSurfaceContractTests.swift; sourceTree = "<group>"; };
 		19D887B1ACEDE2D6C09C8000 /* JobNotificationPolicyTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = JobNotificationPolicyTests.swift; sourceTree = "<group>"; };
+		1BF50DDF5CE25C813B8B8E31 /* DashboardView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DashboardView.swift; sourceTree = "<group>"; };
 		1D725DB5ED6A63AE23A629F2 /* com.delta.backup.timemachine.helper.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = com.delta.backup.timemachine.helper.plist; sourceTree = "<group>"; };
 		21481C079AB6867C30A4F3FD /* main.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = main.swift; sourceTree = "<group>"; };
 		2385CFCBB16BD1494ACA33CF /* DeltaAgentInvocationTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DeltaAgentInvocationTests.swift; sourceTree = "<group>"; };
+		24070FB33B36D8003A7BA35C /* RestoreView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RestoreView.swift; sourceTree = "<group>"; };
 		27C19FB33A107F678CEFAAF8 /* ExternalBackendAcceptanceContractTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ExternalBackendAcceptanceContractTests.swift; sourceTree = "<group>"; };
 		28211A66D1218CE1E78AC0EA /* ScheduleAndParserTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScheduleAndParserTests.swift; sourceTree = "<group>"; };
 		2D46869C8CBD03EC85C534F3 /* MenuBarActionAvailabilityTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MenuBarActionAvailabilityTests.swift; sourceTree = "<group>"; };
@@ -243,6 +248,7 @@
 		32B059142DCC54DC33391574 /* RestorePointSelectionTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RestorePointSelectionTests.swift; sourceTree = "<group>"; };
 		3842119C6B1424E3BFCA0FE3 /* AcceptanceExternalLifecycleCommand.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AcceptanceExternalLifecycleCommand.swift; sourceTree = "<group>"; };
 		3D0958C764A3580F2B7B3BF3 /* TimeMachineSystemControllerTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TimeMachineSystemControllerTests.swift; sourceTree = "<group>"; };
+		3E3B6557365E6E46B8701C4A /* DeltaAppModel+Operations.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "DeltaAppModel+Operations.swift"; sourceTree = "<group>"; };
 		3EEDDA234F5F66B29F47427B /* ModelDisplayNameTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ModelDisplayNameTests.swift; sourceTree = "<group>"; };
 		408CAF3A34551DD8211A0E5D /* DeltaApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DeltaApp.swift; sourceTree = "<group>"; };
 		4284CEB88D9D4AC95B4881C9 /* Delta.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Delta.app; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -252,12 +258,15 @@
 		51B17C943FFC19F3609A24A6 /* TimeMachineSparseFileSessionTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TimeMachineSparseFileSessionTests.swift; sourceTree = "<group>"; };
 		53841A1CBB1F03F83015D7D4 /* DeltaCoreTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = DeltaCoreTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		5A8390A42C8E8A373ADA3D68 /* BackupCoordinatorPolicyTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BackupCoordinatorPolicyTests.swift; sourceTree = "<group>"; };
+		5CF6416118CAE39F55FC62A6 /* ContentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContentView.swift; sourceTree = "<group>"; };
 		60662F8E292C6D0E19930606 /* BackupRepositoryValidatorTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BackupRepositoryValidatorTests.swift; sourceTree = "<group>"; };
+		67DFE9F85B255F1C97E6C6EE /* DeltaAppModel+TimeMachine.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "DeltaAppModel+TimeMachine.swift"; sourceTree = "<group>"; };
 		6997F645BACBEC9B5B9E0413 /* Delta.icns */ = {isa = PBXFileReference; lastKnownFileType = image.icns; path = Delta.icns; sourceTree = "<group>"; };
 		7346DAB2492303B2A5B3CE07 /* KeychainSecretStoreTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeychainSecretStoreTests.swift; sourceTree = "<group>"; };
 		736F93E2BF229347BFCBE2F8 /* JobOutcomePresentationTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = JobOutcomePresentationTests.swift; sourceTree = "<group>"; };
 		7923DADC73DB0DB4165455D2 /* LICENSE.txt */ = {isa = PBXFileReference; lastKnownFileType = text; path = LICENSE.txt; sourceTree = "<group>"; };
 		7C8EBC5743918653A990E127 /* DeltaStatusItemController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DeltaStatusItemController.swift; sourceTree = "<group>"; };
+		7D2427A5ED67B101ECEA39CF /* DeltaAppModel+Profiles.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "DeltaAppModel+Profiles.swift"; sourceTree = "<group>"; };
 		86C56F83E409633F5A23C81B /* DeltaTimeMachineHelper */ = {isa = PBXFileReference; includeInIndex = 0; path = DeltaTimeMachineHelper; sourceTree = BUILT_PRODUCTS_DIR; };
 		87245FFEC494241E1D9B99E6 /* RepositoryAvailabilityCheckerTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RepositoryAvailabilityCheckerTests.swift; sourceTree = "<group>"; };
 		88D34DF5B9046FC3496F4324 /* TimeMachineRecoveryKeyRetentionTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TimeMachineRecoveryKeyRetentionTests.swift; sourceTree = "<group>"; };
@@ -288,6 +297,7 @@
 		BF978C7761D75EFC2838CBFB /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
 		C187F0FAE587A5D82E7F5656 /* DeltaSecretBridge */ = {isa = PBXFileReference; includeInIndex = 0; path = DeltaSecretBridge; sourceTree = BUILT_PRODUCTS_DIR; };
 		C78E6D327A9AF1BFC1D9D415 /* ResticRunnerTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ResticRunnerTests.swift; sourceTree = "<group>"; };
+		C89E3EDC8BC3E8FFC7EB2E79 /* DeltaAppModel+Repositories.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "DeltaAppModel+Repositories.swift"; sourceTree = "<group>"; };
 		CA5F9026EDD0D3D67DDAD5A9 /* DashboardHealthEvaluatorTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DashboardHealthEvaluatorTests.swift; sourceTree = "<group>"; };
 		CDB65970E85BEF26A0DDCE11 /* rclone */ = {isa = PBXFileReference; path = rclone; sourceTree = "<group>"; };
 		D0C2927B1805F99361D0CF8C /* DeltaSecretBridgeInvocationTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DeltaSecretBridgeInvocationTests.swift; sourceTree = "<group>"; };
@@ -295,30 +305,20 @@
 		D3D4771174A3C1D3954A2208 /* BackupProgressEstimatorTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BackupProgressEstimatorTests.swift; sourceTree = "<group>"; };
 		D6BF102EB1BD98E5D5657FFF /* SettingsSurfaceContractTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsSurfaceContractTests.swift; sourceTree = "<group>"; };
 		DB51075B150C5939DB1710E6 /* DeltaAppPreferencesTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DeltaAppPreferencesTests.swift; sourceTree = "<group>"; };
+		DD92AE600FB4DA17F0C2627E /* BackupsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BackupsView.swift; sourceTree = "<group>"; };
+		E003EEA1E788143B795291F3 /* DestinationEditorView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DestinationEditorView.swift; sourceTree = "<group>"; };
+		E279F1DAE3618A7332EFAF49 /* DestinationsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DestinationsView.swift; sourceTree = "<group>"; };
+		E70E7520BBE6A2725397FE14 /* ProfileEditorView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProfileEditorView.swift; sourceTree = "<group>"; };
 		E9BB344F642B48EBF85A0250 /* TimeMachineRcloneIntegrationTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TimeMachineRcloneIntegrationTests.swift; sourceTree = "<group>"; };
 		EF15AA707E58E0D6314C6448 /* SoftwareUpdateController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SoftwareUpdateController.swift; sourceTree = "<group>"; };
 		F16DA68894561686DEA8769C /* LaunchAgentRegistrationTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LaunchAgentRegistrationTests.swift; sourceTree = "<group>"; };
 		F2113C926A61F09E32502FA4 /* delta */ = {isa = PBXFileReference; lastKnownFileType = folder; name = delta; path = .; sourceTree = SOURCE_ROOT; };
 		F39618B1197A8C91626F6FFF /* MenuBarStatusPresentationTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MenuBarStatusPresentationTests.swift; sourceTree = "<group>"; };
 		F511A4B48ED27DAFC1159C9A /* main.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = main.swift; sourceTree = "<group>"; };
+		F7A9556146556CE174E30C72 /* SharedComponents.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SharedComponents.swift; sourceTree = "<group>"; };
+		F7F47FA45A371B7F7B9515F2 /* ActivityView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ActivityView.swift; sourceTree = "<group>"; };
 		FA64B4A668B87F7512220A9B /* AcceptanceRunControlCommand.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AcceptanceRunControlCommand.swift; sourceTree = "<group>"; };
 		FB6AC70C7ED86BC4D033C111 /* ResticIntegrationTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ResticIntegrationTests.swift; sourceTree = "<group>"; };
-		B8766F1422AA04EB2F4282EE /* DeltaAppModel+Operations.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "DeltaAppModel+Operations.swift"; sourceTree = "<group>"; };
-		B3D78D17E9CF3382D840E254 /* DeltaAppModel+Profiles.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "DeltaAppModel+Profiles.swift"; sourceTree = "<group>"; };
-		2ECF0BACA28FDB7096BCDB67 /* DeltaAppModel+Repositories.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "DeltaAppModel+Repositories.swift"; sourceTree = "<group>"; };
-		8B9FC76A6C5CB43AFBA18792 /* DeltaAppModel+SystemAndDiagnostics.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "DeltaAppModel+SystemAndDiagnostics.swift"; sourceTree = "<group>"; };
-		009649919326A8D9AA8F468A /* DeltaAppModel+TimeMachine.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "DeltaAppModel+TimeMachine.swift"; sourceTree = "<group>"; };
-		2A68A2CF926E2A21194CE3A6 /* DeltaAppModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "DeltaAppModel.swift"; sourceTree = "<group>"; };
-		6AE3046D17F7831782FE7F33 /* ActivityView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "ActivityView.swift"; sourceTree = "<group>"; };
-		FB9F4EE82FD4DC8DE8A421DC /* BackupsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "BackupsView.swift"; sourceTree = "<group>"; };
-		884445C064688C0C6027D175 /* ContentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "ContentView.swift"; sourceTree = "<group>"; };
-		4A804EAE92A5DFE59F753A3B /* DashboardView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "DashboardView.swift"; sourceTree = "<group>"; };
-		E3A63FCCA1CBA9157C23307F /* DestinationEditorView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "DestinationEditorView.swift"; sourceTree = "<group>"; };
-		90FFBC6F0BFBA5BDA4933875 /* DestinationsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "DestinationsView.swift"; sourceTree = "<group>"; };
-		843FE789CBEBEE4774452123 /* ProfileEditorView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "ProfileEditorView.swift"; sourceTree = "<group>"; };
-		5C908D5900339E2F73955A1F /* RestoreView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "RestoreView.swift"; sourceTree = "<group>"; };
-		47685B5E14983A5197B11570 /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "SettingsView.swift"; sourceTree = "<group>"; };
-		F61461D308A6DBBC3F3439F6 /* SharedComponents.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "SharedComponents.swift"; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -527,6 +527,19 @@
 			path = DeltaTimeMachineHelper;
 			sourceTree = "<group>";
 		};
+		ABE79419E8344C4B3BBA7CC9 /* AppModel */ = {
+			isa = PBXGroup;
+			children = (
+				001A442050A027E368EB32E9 /* DeltaAppModel.swift */,
+				3E3B6557365E6E46B8701C4A /* DeltaAppModel+Operations.swift */,
+				7D2427A5ED67B101ECEA39CF /* DeltaAppModel+Profiles.swift */,
+				C89E3EDC8BC3E8FFC7EB2E79 /* DeltaAppModel+Repositories.swift */,
+				0E7D11907E373B2B22E31866 /* DeltaAppModel+SystemAndDiagnostics.swift */,
+				67DFE9F85B255F1C97E6C6EE /* DeltaAppModel+TimeMachine.swift */,
+			);
+			path = AppModel;
+			sourceTree = "<group>";
+		};
 		B06D6152C710D88AA1901951 /* Packaging */ = {
 			isa = PBXGroup;
 			children = (
@@ -540,8 +553,6 @@
 		C4BDEB8E9C4882295A7017D8 /* Delta */ = {
 			isa = PBXGroup;
 			children = (
-				2660BF596EC7065551DC77A4 /* AppModel */,
-				243D7EB4DA039F65F205012F /* Views */,
 				3842119C6B1424E3BFCA0FE3 /* AcceptanceExternalLifecycleCommand.swift */,
 				BC0A24E43E6682CB42F5393F /* AcceptanceLocalLifecycleCommand.swift */,
 				B999257F396A0F64F0398EED /* AcceptanceMenuBarSurfaceCommand.swift */,
@@ -552,8 +563,27 @@
 				7C8EBC5743918653A990E127 /* DeltaStatusItemController.swift */,
 				8D64AAF0246FEBF54B67CBDA /* MenuBarStatusView.swift */,
 				EF15AA707E58E0D6314C6448 /* SoftwareUpdateController.swift */,
+				ABE79419E8344C4B3BBA7CC9 /* AppModel */,
+				CBB5EF269479CA2E5D3DDA72 /* Views */,
 			);
 			path = Delta;
+			sourceTree = "<group>";
+		};
+		CBB5EF269479CA2E5D3DDA72 /* Views */ = {
+			isa = PBXGroup;
+			children = (
+				F7F47FA45A371B7F7B9515F2 /* ActivityView.swift */,
+				DD92AE600FB4DA17F0C2627E /* BackupsView.swift */,
+				5CF6416118CAE39F55FC62A6 /* ContentView.swift */,
+				1BF50DDF5CE25C813B8B8E31 /* DashboardView.swift */,
+				E003EEA1E788143B795291F3 /* DestinationEditorView.swift */,
+				E279F1DAE3618A7332EFAF49 /* DestinationsView.swift */,
+				E70E7520BBE6A2725397FE14 /* ProfileEditorView.swift */,
+				24070FB33B36D8003A7BA35C /* RestoreView.swift */,
+				109B9D624DC076D0223125A4 /* SettingsView.swift */,
+				F7A9556146556CE174E30C72 /* SharedComponents.swift */,
+			);
+			path = Views;
 			sourceTree = "<group>";
 		};
 		D317DD2F576D99E697CACA41 /* DeltaTimeMachineService */ = {
@@ -600,36 +630,6 @@
 				AC0827343F78B6EDA4394173 /* PassthroughFSVolume+Operations.swift */,
 			);
 			path = DeltaTimeMachineFS;
-			sourceTree = "<group>";
-		};
-		2660BF596EC7065551DC77A4 /* AppModel */ = {
-			isa = PBXGroup;
-			children = (
-				B8766F1422AA04EB2F4282EE /* DeltaAppModel+Operations.swift */,
-				B3D78D17E9CF3382D840E254 /* DeltaAppModel+Profiles.swift */,
-				2ECF0BACA28FDB7096BCDB67 /* DeltaAppModel+Repositories.swift */,
-				8B9FC76A6C5CB43AFBA18792 /* DeltaAppModel+SystemAndDiagnostics.swift */,
-				009649919326A8D9AA8F468A /* DeltaAppModel+TimeMachine.swift */,
-				2A68A2CF926E2A21194CE3A6 /* DeltaAppModel.swift */,
-			);
-			path = AppModel;
-			sourceTree = "<group>";
-		};
-		243D7EB4DA039F65F205012F /* Views */ = {
-			isa = PBXGroup;
-			children = (
-				6AE3046D17F7831782FE7F33 /* ActivityView.swift */,
-				FB9F4EE82FD4DC8DE8A421DC /* BackupsView.swift */,
-				884445C064688C0C6027D175 /* ContentView.swift */,
-				4A804EAE92A5DFE59F753A3B /* DashboardView.swift */,
-				E3A63FCCA1CBA9157C23307F /* DestinationEditorView.swift */,
-				90FFBC6F0BFBA5BDA4933875 /* DestinationsView.swift */,
-				843FE789CBEBEE4774452123 /* ProfileEditorView.swift */,
-				5C908D5900339E2F73955A1F /* RestoreView.swift */,
-				47685B5E14983A5197B11570 /* SettingsView.swift */,
-				F61461D308A6DBBC3F3439F6 /* SharedComponents.swift */,
-			);
-			path = Views;
 			sourceTree = "<group>";
 		};
 /* End PBXGroup section */
@@ -794,7 +794,7 @@
 			isa = PBXProject;
 			attributes = {
 				BuildIndependentTargetsInParallel = YES;
-				LastUpgradeCheck = 1430;
+				LastUpgradeCheck = 1600;
 				TargetAttributes = {
 				};
 			};
@@ -817,13 +817,13 @@
 			projectDirPath = "";
 			projectRoot = "";
 			targets = (
-				8A7F4FF3423E9FFEFC0ADF95 /* Delta */,
 				C4C1BF76E0B079D197966A16 /* DeltaAgent */,
-				0E6A7F6501ADF3615A0814B3 /* DeltaCoreTests */,
 				7D412528A7F8A2AD1EEC8AD0 /* DeltaSecretBridge */,
-				F78A6EC8191EC7A96366BAD5 /* DeltaTimeMachineFS */,
-				E9F7A76ED8BB9B3C99AD5526 /* DeltaTimeMachineHelper */,
 				FAE7A767C977D8ABC5533E19 /* DeltaTimeMachineService */,
+				E9F7A76ED8BB9B3C99AD5526 /* DeltaTimeMachineHelper */,
+				F78A6EC8191EC7A96366BAD5 /* DeltaTimeMachineFS */,
+				8A7F4FF3423E9FFEFC0ADF95 /* Delta */,
+				0E6A7F6501ADF3615A0814B3 /* DeltaCoreTests */,
 			);
 		};
 /* End PBXProject section */
@@ -882,26 +882,26 @@
 				0ABD788A6172D098AA38F81D /* AcceptancePreferencesCommand.swift in Sources */,
 				2027C3FB1098F3492B00283A /* AcceptanceRunControlCommand.swift in Sources */,
 				1ED629821224952E3276E050 /* AcceptanceScheduledAgentCommand.swift in Sources */,
+				A4AE58DC2A3105E698E715EC /* ActivityView.swift in Sources */,
+				CC59EDCE32D0F5D6988C1378 /* BackupsView.swift in Sources */,
+				F45F8A5B28983EE674C47F2E /* ContentView.swift in Sources */,
+				0D57200137B75567887DAEC2 /* DashboardView.swift in Sources */,
 				C2E6FAD3D446EC722568209C /* DeltaApp.swift in Sources */,
+				57EB3C8FE63DCE5ECAAA9B27 /* DeltaAppModel+Operations.swift in Sources */,
+				1573B530B7397BC6AE654AFB /* DeltaAppModel+Profiles.swift in Sources */,
+				992C93DA847C4F2AFF1DD9AF /* DeltaAppModel+Repositories.swift in Sources */,
+				ABE64C5D9B3C22DE5F858A38 /* DeltaAppModel+SystemAndDiagnostics.swift in Sources */,
+				F211D5C8B13CC48EF5C86888 /* DeltaAppModel+TimeMachine.swift in Sources */,
+				AAD5D557C7A88DB7CD8FA091 /* DeltaAppModel.swift in Sources */,
 				5CA7A8F074245167F537EC33 /* DeltaStatusItemController.swift in Sources */,
+				7277EC0DC6E8F9713304B208 /* DestinationEditorView.swift in Sources */,
+				BF8B7E86977A94D3B2EAA497 /* DestinationsView.swift in Sources */,
 				39FDF2E5C9CB29118E006EA5 /* MenuBarStatusView.swift in Sources */,
+				AC9A709F7F0983881CA84A0F /* ProfileEditorView.swift in Sources */,
+				01E2E215752A5A94A172F1F5 /* RestoreView.swift in Sources */,
+				F33FE5983D069721FCB479B9 /* SettingsView.swift in Sources */,
+				3C557AC17EB0875099130142 /* SharedComponents.swift in Sources */,
 				BB1F237EECF13DBF7BA3B2E9 /* SoftwareUpdateController.swift in Sources */,
-				2B2CD1F76D81BAF3F3B769BE /* DeltaAppModel+Operations.swift in Sources */,
-				8B5D809E834E56C9F3EA9555 /* DeltaAppModel+Profiles.swift in Sources */,
-				D422A1735F8EE038C2F5DFF4 /* DeltaAppModel+Repositories.swift in Sources */,
-				545CB42FE9460EC7B9A1C1EE /* DeltaAppModel+SystemAndDiagnostics.swift in Sources */,
-				15BEAA1883F92A9AAA2F9E0F /* DeltaAppModel+TimeMachine.swift in Sources */,
-				E365570DFB2F0A317E5E2D60 /* DeltaAppModel.swift in Sources */,
-				2CC04C0F381085D92428BF5D /* ActivityView.swift in Sources */,
-				46B3F18DD50D76C8B7B4F4C7 /* BackupsView.swift in Sources */,
-				F68CBD3A9796CE4D9F1D1F56 /* ContentView.swift in Sources */,
-				6A633AF1DEAD3895FD47DBE2 /* DashboardView.swift in Sources */,
-				E57965E626B1E4C7929DEE81 /* DestinationEditorView.swift in Sources */,
-				12A3086B4E7355F0A1320A0B /* DestinationsView.swift in Sources */,
-				4FA1F78DCE4E01FC871F34F5 /* ProfileEditorView.swift in Sources */,
-				25FDB445ACEFC91DBFE27A4D /* RestoreView.swift in Sources */,
-				9996A3E9125B4558241A06A0 /* SettingsView.swift in Sources */,
-				925CBF285B27E96FFD217A05 /* SharedComponents.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

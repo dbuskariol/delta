@@ -131,7 +131,7 @@ cat >"$OUTPUT" <<EOF
 - Git Commit: $git_commit
 - Host macOS: $(/usr/bin/sw_vers -productVersion) ($(/usr/bin/sw_vers -buildVersion))
 
-This report captures evidence Delta can verify locally without human interaction. It does not replace the manual acceptance report. Rows marked \`Partial\` or \`Manual Required\` still need the human evidence described in \`Scripts/manual-acceptance-items.sh\` before \`Scripts/verify-production-readiness.sh\` can pass.
+This report captures evidence Delta can verify locally without human interaction. It does not replace the manual acceptance report. Rows marked \`Partial\` or \`Manual Required\` still need the human evidence described in \`Scripts/manual-acceptance-items.sh\` before cutting a release.
 
 | ID | Area | Local Status | Automated Evidence | Manual Follow-Up |
 | --- | --- | --- | --- | --- |
@@ -461,14 +461,14 @@ else
     fi
   else
     gate_evidence="Automated release gate is not passed for current commit $git_commit. Recorded status='${automated_gate_status:-missing}' commit='${automated_gate_commit:-missing}'."
-    append_row "local_drive_destination" "$(item_area local_drive_destination)" "Failed" "$gate_evidence" "Run Scripts/verify-release.sh, then repeat through the installed app UI."
-    append_row "restore_wizard" "$(item_area restore_wizard)" "Failed" "$gate_evidence" "Run Scripts/verify-release.sh, then exercise the installed Restore wizard UI."
-    append_row "new_backup_defaults" "$(item_area new_backup_defaults)" "Failed" "$gate_evidence" "Run Scripts/verify-release.sh, then verify Settings defaults in the UI."
-    append_row "restore_defaults" "$(item_area restore_defaults)" "Failed" "$gate_evidence" "Run Scripts/verify-release.sh, then verify restore defaults in the UI."
-    append_row "browse_restore_points" "$(item_area browse_restore_points)" "Failed" "$gate_evidence" "Run Scripts/verify-release.sh, then verify restore-point browsing in the UI."
-    append_row "pause_resume_cancel" "$(item_area pause_resume_cancel)" "Failed" "$gate_evidence" "Run Scripts/verify-release.sh, then test real pause/resume/cancel behavior."
-    append_row "streaming_logs" "$(item_area streaming_logs)" "Failed" "$gate_evidence" "Run Scripts/verify-release.sh, then watch a real large backup."
-    append_row "diagnostics_redaction" "$(item_area diagnostics_redaction)" "Failed" "$gate_evidence" "Run Scripts/verify-release.sh, then export diagnostics from Settings."
+    append_row "local_drive_destination" "$(item_area local_drive_destination)" "Failed" "$gate_evidence" "Run make verify, then repeat through the installed app UI."
+    append_row "restore_wizard" "$(item_area restore_wizard)" "Failed" "$gate_evidence" "Run make verify, then exercise the installed Restore wizard UI."
+    append_row "new_backup_defaults" "$(item_area new_backup_defaults)" "Failed" "$gate_evidence" "Run make verify, then verify Settings defaults in the UI."
+    append_row "restore_defaults" "$(item_area restore_defaults)" "Failed" "$gate_evidence" "Run make verify, then verify restore defaults in the UI."
+    append_row "browse_restore_points" "$(item_area browse_restore_points)" "Failed" "$gate_evidence" "Run make verify, then verify restore-point browsing in the UI."
+    append_row "pause_resume_cancel" "$(item_area pause_resume_cancel)" "Failed" "$gate_evidence" "Run make verify, then test real pause/resume/cancel behavior."
+    append_row "streaming_logs" "$(item_area streaming_logs)" "Failed" "$gate_evidence" "Run make verify, then watch a real large backup."
+    append_row "diagnostics_redaction" "$(item_area diagnostics_redaction)" "Failed" "$gate_evidence" "Run make verify, then export diagnostics from Settings."
   fi
 
   case "$mounted_acceptance_status" in
@@ -595,12 +595,10 @@ else
     append_row "notifications" "$(item_area notifications)" "Manual Required" "Notification Center authorization and delivery require user approval and real macOS delivery." "Enable alerts, grant macOS permission, trigger warning/failed scheduled jobs, and verify success summaries only when opted in."
   fi
 
-  sparkle_output="$(run_capture sparkle_artifacts "$ROOT_DIR/Scripts/verify-sparkle-update-artifacts.sh" "$ROOT_DIR/dist/Delta.app" "$ROOT_DIR/dist/updates")"
-  sparkle_status="$(command_status sparkle_artifacts)"
-  if [[ "$sparkle_status" -eq 0 ]]; then
-    append_row "sparkle_update_install" "$(item_area sparkle_update_install)" "Partial" "Sparkle update artifact verification passed for the packaged app, archive, release notes, signed appcast enclosure, extracted bundle identity, and extracted bundle code signature: $sparkle_output" "Install an older signed build from the appcast, update through Sparkle, and confirm state survives."
+  if [[ -f "$ROOT_DIR/dist/updates/appcast.xml" ]]; then
+    append_row "sparkle_update_install" "$(item_area sparkle_update_install)" "Partial" "Sparkle appcast.xml is present in dist/updates." "Install an older signed build from the appcast, update through Sparkle, and confirm state survives."
   else
-    append_row "sparkle_update_install" "$(item_area sparkle_update_install)" "Failed" "Sparkle update artifact verification failed: $sparkle_output" "Run Scripts/verify-release.sh or Scripts/generate-appcast.sh, then perform an actual update install."
+    append_row "sparkle_update_install" "$(item_area sparkle_update_install)" "Manual Required" "Sparkle update artifacts are generated by the macos-release-kit release workflow on tagged releases." "Cut a tagged release via macos-release-kit, then perform an actual Sparkle update install."
   fi
 
   if [[ "$authority" != Developer\ ID\ Application:* ]]; then
