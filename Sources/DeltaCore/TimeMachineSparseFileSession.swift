@@ -258,19 +258,21 @@ public final class TimeMachineSparseFileSession: @unchecked Sendable {
                 let chunkOffset = Int(logicalOffset % UInt64(chunkSize))
                 let count = min(data.count - dataOffset, chunkSize - chunkOffset)
                 let key = ChunkKey(path: path, index: index)
-                let existingChunk = try stagedChunks[key]
-                    ?? chunkData(
+                let existingChunk: Data
+                if let alreadyStaged = stagedChunks[key] {
+                    existingChunk = alreadyStaged
+                } else {
+                    let loaded = try chunkData(
                         path: path,
                         index: index,
                         remoteLoader: reusingRemoteLoader
                     )
-                var chunk = existingChunk
-                if priorDirtyChunks[key] == nil, let dirtyURL = dirtyChunks[key] {
-                    priorDirtyChunks[key] = try TimeMachineBoundedRegularFile.read(
-                        at: dirtyURL,
-                        maximumBytes: chunkSize
-                    )
+                    if priorDirtyChunks[key] == nil, dirtyChunks[key] != nil {
+                        priorDirtyChunks[key] = loaded
+                    }
+                    existingChunk = loaded
                 }
+                var chunk = existingChunk
                 if chunk.count < chunkSize {
                     chunk.append(Data(repeating: 0, count: chunkSize - chunk.count))
                 }

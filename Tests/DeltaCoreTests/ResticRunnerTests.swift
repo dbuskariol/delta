@@ -439,6 +439,38 @@ final class ResticRunnerTests: XCTestCase {
             }
         }
     }
+
+    func testTailCaptureLazyCompactionPreservesExactTailAcrossManyChunks() throws {
+        let runner = ResticRunner()
+        let command = ResticCommand(
+            executableURL: URL(fileURLWithPath: "/bin/sh"),
+            arguments: [
+                "-c",
+                "for i in $(seq 1 200); do printf 'line-%04d-0123456789abcdef\\n' \"$i\"; done"
+            ],
+            standardOutputCapturePolicy: .tail(maximumBytes: 128)
+        )
+
+        let result = try runner.run(command)
+
+        XCTAssertEqual(result.exitCode, 0)
+        XCTAssertTrue(result.standardOutputWasTruncated)
+        XCTAssertEqual(result.standardOutput.utf8.count, 128)
+        XCTAssertTrue(result.standardOutput.hasSuffix("line-0200-0123456789abcdef\n"))
+    }
+
+    func testSensitiveStandardInputDoesNotCrashWhenChildExitsBeforeReading() throws {
+        let runner = ResticRunner()
+        let command = ResticCommand(
+            executableURL: URL(fileURLWithPath: "/usr/bin/true"),
+            arguments: [],
+            sensitiveStandardInput: Data(repeating: 0x41, count: 65_536)
+        )
+
+        let result = try runner.run(command)
+
+        XCTAssertEqual(result.exitCode, 0)
+    }
 }
 
 private final class OutputRecorder: @unchecked Sendable {

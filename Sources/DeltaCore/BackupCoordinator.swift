@@ -678,6 +678,7 @@ public final class BackupCoordinator: @unchecked Sendable {
             activity?.end()
         }
         do {
+            let outputThrottle = JobOutputPersistenceThrottle()
             if let controlledRunner = runner as? any ResticControlledStreamingRunning {
                 let jobID = job.id
                 let profileID = profileID
@@ -685,14 +686,13 @@ public final class BackupCoordinator: @unchecked Sendable {
                 result = try controlledRunner.run(
                     command,
                     outputHandler: { [weak self] event in
-                        self?.recordJobLog(
+                        self?.handleStreamedOutput(
                             jobID: jobID,
                             profileID: profileID,
                             repositoryID: repositoryID,
-                            event: event
+                            event: event,
+                            throttle: outputThrottle
                         )
-                        self?.recordProgressSnapshot(jobID: jobID, event: event)
-                        self?.outputHandler?(jobID, event)
                     },
                     stopReasonProvider: { [runControlStore] in
                         runControlStore?.stopReason(for: jobID)
@@ -703,14 +703,13 @@ public final class BackupCoordinator: @unchecked Sendable {
                 let profileID = profileID
                 let repositoryID = repositoryID
                 result = try streamingRunner.run(command) { [weak self] event in
-                    self?.recordJobLog(
+                    self?.handleStreamedOutput(
                         jobID: jobID,
                         profileID: profileID,
                         repositoryID: repositoryID,
-                        event: event
+                        event: event,
+                        throttle: outputThrottle
                     )
-                    self?.recordProgressSnapshot(jobID: jobID, event: event)
-                    self?.outputHandler?(jobID, event)
                 }
             } else {
                 result = try runner.run(command)
@@ -784,6 +783,38 @@ public final class BackupCoordinator: @unchecked Sendable {
         try database.appendEvent(EventLog(level: .error, message: message))
     }
 
+    private func handleStreamedOutput(
+        jobID: UUID,
+        profileID: UUID?,
+        repositoryID: UUID,
+        event: ResticOutputEvent,
+        throttle: JobOutputPersistenceThrottle
+    ) {
+        if let progressSnapshot = ResticLogFormatter.progressSnapshot(for: event.message) {
+            if throttle.shouldPersistProgress(at: event.date) {
+                recordProgressSnapshot(jobID: jobID, progressSnapshot: progressSnapshot)
+            }
+            if throttle.shouldPersistStatusLog(at: event.date) {
+                recordJobLog(
+                    jobID: jobID,
+                    profileID: profileID,
+                    repositoryID: repositoryID,
+                    date: event.date,
+                    stream: event.stream,
+                    message: progressSnapshot.displayMessage
+                )
+            }
+        } else {
+            recordJobLog(
+                jobID: jobID,
+                profileID: profileID,
+                repositoryID: repositoryID,
+                event: event
+            )
+        }
+        outputHandler?(jobID, event)
+    }
+
     private func recordJobLog(
         jobID: UUID,
         profileID: UUID?,
@@ -802,10 +833,7 @@ public final class BackupCoordinator: @unchecked Sendable {
         )
     }
 
-    private func recordProgressSnapshot(jobID: UUID, event: ResticOutputEvent) {
-        guard let progressSnapshot = ResticLogFormatter.progressSnapshot(for: event.message) else {
-            return
-        }
+    private func recordProgressSnapshot(jobID: UUID, progressSnapshot: ResticProgressSnapshot) {
         do {
             try database.updateJobRunProgress(id: jobID, progressSnapshot: progressSnapshot)
         } catch {
@@ -876,5 +904,42 @@ public enum BackupCoordinatorError: Error, LocalizedError {
         case .destinationUnavailable: "Destination is not available. Connect or mount the destination and try again."
         case .unsupportedRepositoryFormat: "This operation requires a Delta encrypted backup destination. Use the Time Machine destination controls instead."
         }
+    }
+}
+
+/// Coalesces high-frequency restic status events before writing to SQLite so
+/// multi-hour backups do not flood the database with thousands of redundant
+/// status rows or per-second write transactions while still keeping live UI
+/// streaming and full error/warning/summary audit trails immediate.
+private final class JobOutputPersistenceThrottle: @unchecked Sendable {
+    private let lock = NSLock()
+    private let progressInterval: TimeInterval
+    private let statusLogInterval: TimeInterval
+    private var lastProgressDate: Date?
+    private var lastStatusLogDate: Date?
+
+    init(progressInterval: TimeInterval = 3, statusLogInterval: TimeInterval = 30) {
+        self.progressInterval = progressInterval
+        self.statusLogInterval = statusLogInterval
+    }
+
+    func shouldPersistProgress(at date: Date) -> Bool {
+        lock.lock()
+        defer { lock.unlock() }
+        if let lastProgressDate, date.timeIntervalSince(lastProgressDate) < progressInterval {
+            return false
+        }
+        lastProgressDate = date
+        return true
+    }
+
+    func shouldPersistStatusLog(at date: Date) -> Bool {
+        lock.lock()
+        defer { lock.unlock() }
+        if let lastStatusLogDate, date.timeIntervalSince(lastStatusLogDate) < statusLogInterval {
+            return false
+        }
+        lastStatusLogDate = date
+        return true
     }
 }

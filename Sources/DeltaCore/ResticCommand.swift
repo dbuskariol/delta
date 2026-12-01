@@ -185,6 +185,9 @@ public struct ResticCommandBuilder: Sendable {
             "--json",
             "--compression", "auto",
             "--skip-if-unchanged",
+            "--exclude-caches",
+            "--exclude-cloud-files",
+            "--read-concurrency", "4",
             "--tag", "delta",
             "--tag", "profile:\(profile.id.uuidString)"
         ]

@@ -127,9 +127,14 @@ backup
 --json
 --compression auto
 --skip-if-unchanged
+--exclude-caches
+--exclude-cloud-files
+--read-concurrency 4
 --tag delta
 --tag profile:<profile-id>
 ```
+
+`--exclude-cloud-files` uses restic's native macOS APFS `SF_DATALESS` detection so online-only iCloud Drive and FileProvider placeholders are skipped without triggering slow cloud downloads during backup. `--exclude-caches` skips directories marked with `CACHEDIR.TAG`, and `--read-concurrency 4` improves throughput on modern SSDs without excessive memory pressure.
 
 Full-volume backups additionally use:
 

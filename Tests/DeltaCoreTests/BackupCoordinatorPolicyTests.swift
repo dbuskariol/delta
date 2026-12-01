@@ -1226,6 +1226,55 @@ final class BackupCoordinatorPolicyTests: XCTestCase {
             XCTAssertTrue(job.message?.localizedCaseInsensitiveContains(testCase.4) == true, "\(testCase.0): \(job.message ?? "")")
         }
     }
+
+    func testBackupCoordinatorThrottlesStatusDatabaseWritesWhileStreamingAllEvents() throws {
+        let fixture = try Fixture()
+        let start = Date(timeIntervalSince1970: 1_700_000_000)
+        var events: [ResticOutputEvent] = []
+        for second in 0..<65 {
+            events.append(
+                ResticOutputEvent(
+                    date: start.addingTimeInterval(TimeInterval(second)),
+                    stream: .standardOutput,
+                    message: """
+                    {"message_type":"status","percent_done":\(Double(second) / 65.0),"files_done":\(second + 1),"total_files":65,"bytes_done":\((second + 1) * 1024)}
+                    """
+                )
+            )
+        }
+        events.append(
+            ResticOutputEvent(
+                date: start.addingTimeInterval(65),
+                stream: .standardError,
+                message: """
+                {"message_type":"error","during":"open","item":"/tmp/unreadable","error":{"message":"permission denied"}}
+                """
+            )
+        )
+        let recorder = JobOutputRecorder()
+        let runner = MockResticRunner(
+            results: [.success, .emptySnapshotList],
+            streamedEvents: events
+        )
+        let coordinator = fixture.makeCoordinator(
+            runner: runner,
+            outputHandler: { jobID, event in
+                recorder.append(jobID: jobID, event: event)
+            }
+        )
+
+        let job = try coordinator.runBackup(profile: fixture.profile(), repository: fixture.repository)
+        let persistedLogs = try fixture.database.fetchJobLogs(jobID: job.id, limit: 500)
+        let statusLogCount = persistedLogs.filter { $0.message.hasPrefix("Processed ") }.count
+
+        XCTAssertEqual(job.status, .succeeded)
+        // All 65 status events + 1 error event + 1 initial source summary message streamed to live UI.
+        XCTAssertEqual(recorder.events.filter { $0.jobID == job.id }.count, 67)
+        // Status persistence is throttled to 30-second checkpoints (0s, 30s, 60s = 3 rows), not 65 rows.
+        XCTAssertEqual(statusLogCount, 3)
+        // Non-status error events are always persisted immediately.
+        XCTAssertTrue(persistedLogs.contains { $0.backupIssue?.path == "/tmp/unreadable" })
+    }
 }
 
 private final class MockResticRunner: ResticStreamingRunning, @unchecked Sendable {

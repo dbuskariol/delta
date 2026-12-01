@@ -495,6 +495,7 @@ public final class TimeMachineDiskProtocolServer: @unchecked Sendable {
             var peerToken = audit_token_t()
             var peerTokenSize = socklen_t(MemoryLayout<audit_token_t>.size)
             guard
+                (try? TimeMachineUnixSocket.setCloseOnExec(on: client)) != nil,
                 (try? TimeMachineUnixSocket.preventSIGPIPE(on: client)) != nil,
                 getpeereid(client, &peerUser, &peerGroup) == 0,
                 peerUser == geteuid(),
@@ -674,6 +675,7 @@ private enum TimeMachineUnixSocket {
         let descriptor = Darwin.socket(AF_UNIX, SOCK_STREAM, 0)
         guard descriptor >= 0 else { throw TimeMachineDiskProtocolError.disconnected }
         do {
+            try setCloseOnExec(on: descriptor)
             try preventSIGPIPE(on: descriptor)
             var address = try makeAddress(path: path)
             let result = withUnsafePointer(to: &address) {
@@ -714,6 +716,7 @@ private enum TimeMachineUnixSocket {
         let descriptor = Darwin.socket(AF_UNIX, SOCK_STREAM, 0)
         guard descriptor >= 0 else { throw POSIXError(.EIO) }
         do {
+            try setCloseOnExec(on: descriptor)
             var flags = fcntl(descriptor, F_GETFL)
             flags |= O_NONBLOCK
             _ = fcntl(descriptor, F_SETFL, flags)
@@ -730,6 +733,13 @@ private enum TimeMachineUnixSocket {
         } catch {
             Darwin.close(descriptor)
             throw error
+        }
+    }
+
+    static func setCloseOnExec(on descriptor: Int32) throws {
+        let flags = fcntl(descriptor, F_GETFD)
+        guard flags >= 0, fcntl(descriptor, F_SETFD, flags | FD_CLOEXEC) == 0 else {
+            throw POSIXError(POSIXError.Code(rawValue: errno) ?? .EIO)
         }
     }
 
